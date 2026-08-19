@@ -122,3 +122,9 @@ Blueprint / engineering-drawing. The measurement grid is load-bearing: it *means
 ## 8. Changelog
 
 - **2026-08-19** — Phase 1 complete: 8 sections built, typechecked, building clean, verified on screen. Header overlap fixed (solid bg + hairline rule), hero top padding raised to `pt-40`. CLAUDE.md created.
+
+- **2026-08-19 (session 2)** — Git baseline established (9848223). Proof-stat audit: 51 claims inventoried, "152 rules" cut as unverifiable, early-build admission date-qualified, hero stat relabelled "engine time per hunt". Floating CTA chip removed (was truncating the section 08 footnote). Areas annotation de-duplicated. Section 07 motion: scroll-triggered draw-in, dashed texture preserved via two-path technique, continuous ambient loop (travelling dots, dash drift, 24s orbit ring). Commits: 9848223, 1749df9, d85355f.
+  - **UNVERIFIED:** section 07 ambient loop never watched through a full 24s cycle. If busy, cut travelling dots first, dash drift second, keep the ring.
+  - **OPEN:** contact form is not wired. Destination is contact@nstarlabs.com. Decide mailto vs Web3Forms vs Resend. Resend is the natural fit since the domain is owned.
+  - **OPEN:** Privacy and Terms footer links may 404 — verify routes exist before any deploy.
+  - **NOTE:** section numbering shows gaps (01 02 03 06 07 08 11 12). Consider one line owning them.
