@@ -1,0 +1,15 @@
+import { client } from './client'
+
+export async function getOpportunities() {
+  return client.fetch(`
+    *[_type == "opportunity" && published == true] | order(_createdAt desc) {
+      _id,
+      title,
+      category,
+      description,
+      metric,
+      mainImage,
+      _createdAt
+    }
+  `)
+}
