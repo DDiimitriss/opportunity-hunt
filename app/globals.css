@@ -130,3 +130,38 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================================================
+   STACK (§07) — AMBIENT LOOP KEYFRAMES
+   Travelling dots, drifting dash texture, orbiting ring. Only
+   engaged post-entry; see components/hunter/Stack.tsx.
+   ============================================================ */
+
+@keyframes stack-dot-travel {
+  0% {
+    transform: translate(0px, 0px);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dot-dx), var(--dot-dy));
+    opacity: 0;
+  }
+}
+
+@keyframes stack-dash-drift {
+  to {
+    stroke-dashoffset: -7;
+  }
+}
+
+@keyframes stack-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
