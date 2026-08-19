@@ -54,8 +54,9 @@ export default function Areas() {
       spineAt={0}
       crosshairs={[{ col: 2, top: "28%" }]}
       quote={
-        <Annotation name="Operating rule" role="playbook line 85">
-          Verify before asserting. No claim ships without a source.
+        <Annotation name="Operating rule" role="verify before asserting">
+          No claim ships without a source. What can't be confirmed ships
+          flagged, not quietly dropped.
         </Annotation>
       }
     >

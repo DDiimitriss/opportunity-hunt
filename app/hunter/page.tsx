@@ -9,7 +9,6 @@ import Stack from "@/components/hunter/Stack";
 import Value from "@/components/hunter/Value";
 import Faq from "@/components/hunter/Faq";
 import Footer from "@/components/hunter/Footer";
-import { FloatingChip } from "@/components/hunter/primitives";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -59,7 +58,6 @@ export default function OpportunityHunterPage() {
         <Faq />
         <Footer />
       </main>
-      <FloatingChip href="#contact">Request a hunt</FloatingChip>
     </div>
   );
 }
