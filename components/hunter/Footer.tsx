@@ -1,5 +1,6 @@
 import GridLines from "./GridLines";
-import { BarButton, SectionTag } from "./primitives";
+import { SectionTag } from "./primitives";
+import ContactForm from "./ContactForm";
 
 const NAV = [
   { label: "What it does", href: "#areas" },
@@ -83,24 +84,7 @@ export default function Footer() {
             ))}
           </nav>
 
-          <div className="col-span-2 flex flex-col gap-3">
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-mute">
-              Request a sample hunt
-            </span>
-            <input
-              type="text"
-              placeholder="NAME"
-              aria-label="Name"
-              className="h-11 border border-rule-invert bg-transparent px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-text-invert placeholder:text-text-mute focus:border-accent focus:outline-none"
-            />
-            <input
-              type="email"
-              placeholder="EMAIL"
-              aria-label="Email"
-              className="h-11 border border-rule-invert bg-transparent px-3 font-mono text-[11px] uppercase tracking-[0.06em] text-text-invert placeholder:text-text-mute focus:border-accent focus:outline-none"
-            />
-            <BarButton variant="accent">Let&apos;s talk</BarButton>
-          </div>
+          <ContactForm />
         </div>
 
         {/* baseline */}

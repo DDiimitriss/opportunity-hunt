@@ -28,18 +28,23 @@ export function BarButton({
   variant = "secondary",
   compact = false,
   className = "",
+  type = "button",
+  disabled = false,
 }: {
   children: ReactNode;
   href?: string;
   variant?: BarVariant;
   compact?: boolean;
   className?: string;
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
 }) {
   const base = [
     "group relative isolate flex w-full items-center justify-between overflow-hidden",
     compact ? "h-9 px-3.5 text-[11px]" : "h-[52px] px-5 text-[13px]",
     "font-mono font-medium uppercase tracking-[0.06em]",
     "transition-colors duration-200",
+    "disabled:opacity-60 disabled:cursor-not-allowed",
   ].join(" ");
 
   const skins: Record<BarVariant, string> = {
@@ -79,7 +84,11 @@ export function BarButton({
   }
 
   return (
-    <button type="button" className={`${base} ${skins[variant]} ${className}`}>
+    <button
+      type={type}
+      disabled={disabled}
+      className={`${base} ${skins[variant]} ${className}`}
+    >
       {inner}
     </button>
   );

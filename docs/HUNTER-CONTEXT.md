@@ -128,3 +128,6 @@ Blueprint / engineering-drawing. The measurement grid is load-bearing: it *means
   - **OPEN:** contact form is not wired. Destination is contact@nstarlabs.com. Decide mailto vs Web3Forms vs Resend. Resend is the natural fit since the domain is owned.
   - **OPEN:** Privacy and Terms footer links may 404 — verify routes exist before any deploy.
   - **NOTE:** section numbering shows gaps (01 02 03 06 07 08 11 12). Consider one line owning them.
+
+- **2026-08-19 (session 3)** — Contact form wired: `components/hunter/ContactForm.tsx` (new, `"use client"`, `useActionState`) replaces the two bare inputs in `Footer.tsx`; `app/hunter/actions.ts` (`"use server"`) validates via `lib/contact.ts` (Zod: name/email/message + honeypot) and sends through Resend; `BarButton` gained optional `type`/`disabled` props. `.env.local` has `RESEND_API_KEY` and `CONTACT_TO_EMAIL` empty, `CONTACT_FROM_EMAIL=onboarding@resend.dev` (sandbox — see comment in `actions.ts`, `nstarlabs.com` not yet verified in Resend). No test email sent; working tree left uncommitted for review.
+  - **OPEN:** the "OPEN: contact form is not wired" line above is resolved by this entry — still true until Dimitris fills the two empty keys and actually sends a test message.
