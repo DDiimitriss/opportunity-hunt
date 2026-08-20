@@ -32,7 +32,7 @@ export const metadata: Metadata = {
  */
 export default function OpportunityHunterPage() {
   return (
-    <div className={`${archivo.variable} ${jetbrains.variable} bg-paper`}>
+    <div className={`${archivo.variable} ${jetbrains.variable} bg-paper font-display`}>
       <Header />
       <main>
         <Hero />

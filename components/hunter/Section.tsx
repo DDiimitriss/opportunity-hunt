@@ -44,7 +44,7 @@ export default function Section({
     <section
       id={id}
       data-hunter
-      className={`relative isolate px-gut py-sec-sm md:py-sec ${toneSkin[tone]}`}
+      className={`relative isolate scroll-mt-20 px-gut py-sec-sm md:py-sec ${toneSkin[tone]}`}
     >
       <GridLines tone={tone} spineAt={spineAt} crosshairs={crosshairs} />
 

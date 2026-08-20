@@ -40,6 +40,11 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
     };
   }, [open]);
 
+  const closeMenu = () => {
+    document.body.style.overflow = "";
+    setOpen(false);
+  };
+
   return (
     <>
       <header
@@ -51,7 +56,11 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
       >
         <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between px-gut">
           {/* wordmark */}
-          <Link href={`${basePath}#top`} className="flex items-center gap-2.5 text-text">
+          <Link
+            href={`${basePath}#top`}
+            onClick={closeMenu}
+            className="flex items-center gap-2.5 text-text"
+          >
             <span
               aria-hidden="true"
               className="flex h-4 w-4 items-center justify-center font-mono text-[13px] leading-none text-accent"
@@ -87,7 +96,7 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? "Close menu" : "Open menu"}
-              className="flex h-11 w-11 shrink-0 items-center justify-center bg-ink text-text-invert transition-opacity hover:opacity-85"
+              className="flex h-11 w-11 shrink-0 items-center justify-center bg-ink text-text-invert transition-opacity hover:opacity-85 lg:hidden"
             >
               <span className="relative block h-[10px] w-[16px]">
                 <span
@@ -112,7 +121,7 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
       <div
         data-hunter
         className={[
-          "fixed inset-0 z-40 bg-ink transition-opacity duration-300",
+          "fixed inset-0 z-40 bg-ink transition-opacity duration-300 lg:hidden",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         ].join(" ")}
       >
@@ -121,7 +130,7 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
             <Link
               key={n.href}
               href={n.href}
-              onClick={() => setOpen(false)}
+              onClick={closeMenu}
               className="border-b border-dashed border-rule-invert py-5 font-medium leading-[1.05] tracking-[-0.02em] text-text-invert text-[clamp(28px,5vw,48px)] transition-colors hover:text-accent"
               style={{ transitionDelay: `${i * 40}ms` }}
             >
@@ -129,7 +138,7 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
             </Link>
           ))}
           <div className="mt-8 max-w-sm">
-            <BarButton href="#contact" variant="accent">
+            <BarButton href="#contact" variant="accent" onClick={closeMenu}>
               Request a sample hunt
             </BarButton>
           </div>

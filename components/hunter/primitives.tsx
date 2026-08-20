@@ -30,6 +30,7 @@ export function BarButton({
   className = "",
   type = "button",
   disabled = false,
+  onClick,
 }: {
   children: ReactNode;
   href?: string;
@@ -38,6 +39,7 @@ export function BarButton({
   className?: string;
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
+  onClick?: () => void;
 }) {
   const base = [
     "group relative isolate flex w-full items-center justify-between overflow-hidden",
@@ -77,7 +79,7 @@ export function BarButton({
 
   if (href) {
     return (
-      <a href={href} className={`${base} ${skins[variant]} ${className}`}>
+      <a href={href} onClick={onClick} className={`${base} ${skins[variant]} ${className}`}>
         {inner}
       </a>
     );
@@ -87,6 +89,7 @@ export function BarButton({
     <button
       type={type}
       disabled={disabled}
+      onClick={onClick}
       className={`${base} ${skins[variant]} ${className}`}
     >
       {inner}

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className={`${archivo.variable} ${jetbrains.variable} bg-paper`}>
+    <div className={`${archivo.variable} ${jetbrains.variable} bg-paper font-display`}>
       <Header basePath="/hunter" />
       <main>
         <Section index="—" tag="Legal" title="Terms">

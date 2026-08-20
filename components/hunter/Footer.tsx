@@ -26,7 +26,7 @@ export default function Footer({ basePath = "" }: { basePath?: string }) {
     <footer
       id="contact"
       data-hunter
-      className="relative isolate bg-ink px-gut py-sec-sm text-text-invert md:py-sec"
+      className="relative isolate scroll-mt-20 bg-ink px-gut py-sec-sm text-text-invert md:py-sec"
     >
       <GridLines tone="ink" spineAt={1} crosshairs={[{ col: 3, top: "14%" }]} />
 

@@ -67,7 +67,7 @@ const PROOF = [
 
 export default function Hero() {
   return (
-    <section id="top" data-hunter className="relative isolate bg-paper px-gut pb-16 pt-40 text-text md:pb-20 md:pt-40">
+    <section id="top" data-hunter className="relative isolate scroll-mt-20 bg-paper px-gut pb-16 pt-40 text-text md:pb-20 md:pt-40">
       <GridLines tone="paper" spineAt={0} crosshairs={[{ col: 2, top: "18%" }]} />
 
       <div className="relative z-10 mx-auto w-full max-w-[1600px]">
