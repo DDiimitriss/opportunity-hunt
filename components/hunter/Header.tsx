@@ -72,22 +72,9 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
             </span>
           </Link>
 
-          {/* desktop nav */}
-          <nav className="hidden items-center gap-8 lg:flex">
-            {NAV.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-mute transition-colors hover:text-accent"
-              >
-                {n.label}
-              </Link>
-            ))}
-          </nav>
-
           <div className="flex items-center gap-2">
             <div className="hidden w-[190px] sm:block">
-              <BarButton href="#contact" variant="secondary" compact>
+              <BarButton href="#contact" variant="secondary" compact onClick={closeMenu}>
                 Request a hunt
               </BarButton>
             </div>
@@ -96,7 +83,7 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? "Close menu" : "Open menu"}
-              className="flex h-11 w-11 shrink-0 items-center justify-center bg-ink text-text-invert transition-opacity hover:opacity-85 lg:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center bg-ink text-text-invert transition-opacity hover:opacity-85"
             >
               <span className="relative block h-[10px] w-[16px]">
                 <span
@@ -121,7 +108,7 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
       <div
         data-hunter
         className={[
-          "fixed inset-0 z-40 bg-ink transition-opacity duration-300 lg:hidden",
+          "fixed inset-0 z-40 bg-ink transition-opacity duration-300",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         ].join(" ")}
       >
