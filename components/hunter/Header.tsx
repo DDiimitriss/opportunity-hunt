@@ -72,6 +72,20 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
             </span>
           </Link>
 
+          {/* desktop nav */}
+          <nav className="hidden items-center gap-8 lg:flex">
+            {NAV.map((n) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                onClick={closeMenu}
+                className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-mute transition-colors hover:text-accent"
+              >
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+
           <div className="flex items-center gap-2">
             <div className="hidden w-[190px] sm:block">
               <BarButton href="#contact" variant="secondary" compact onClick={closeMenu}>
