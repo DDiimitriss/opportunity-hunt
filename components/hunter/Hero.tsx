@@ -1,4 +1,5 @@
 import GridLines from "./GridLines";
+import DotWave from "./DotWave";
 import { BarButton, SectionTag } from "./primitives";
 
 /* Flow diagram (spec §7B) — static build.
@@ -69,6 +70,7 @@ export default function Hero() {
   return (
     <section id="top" data-hunter className="relative isolate scroll-mt-20 bg-paper px-gut pb-16 pt-40 text-text md:pb-20 md:pt-40">
       <GridLines tone="paper" spineAt={0} crosshairs={[{ col: 2, top: "18%" }]} />
+      <DotWave />
 
       <div className="relative z-10 mx-auto w-full max-w-[1600px]">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[20%_1fr_420px] lg:gap-0">
