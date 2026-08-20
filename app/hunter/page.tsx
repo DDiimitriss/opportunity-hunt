@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { archivo, jetbrains } from "@/lib/hunter-fonts";
 import Header from "@/components/hunter/Header";
 import Hero from "@/components/hunter/Hero";
 import Areas from "@/components/hunter/Areas";
@@ -9,20 +9,6 @@ import Stack from "@/components/hunter/Stack";
 import Value from "@/components/hunter/Value";
 import Faq from "@/components/hunter/Faq";
 import Footer from "@/components/hunter/Footer";
-
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
 
 export const revalidate = 3600;
 

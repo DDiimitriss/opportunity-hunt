@@ -1,20 +1,27 @@
+import Link from "next/link";
 import GridLines from "./GridLines";
 import { SectionTag } from "./primitives";
 import ContactForm from "./ContactForm";
-
-const NAV = [
-  { label: "What it does", href: "#areas" },
-  { label: "How it works", href: "#process" },
-  { label: "Who it's for", href: "#environments" },
-  { label: "Questions", href: "#help" },
-];
 
 const LEGAL = [
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
 ];
 
-export default function Footer() {
+/**
+ * `basePath` lets non-/hunter routes (privacy, terms) point the
+ * Navigate links back at /hunter's sections. Defaults to "" so
+ * /hunter itself is untouched. LEGAL links are already absolute
+ * paths and never need it.
+ */
+export default function Footer({ basePath = "" }: { basePath?: string }) {
+  const NAV = [
+    { label: "What it does", href: `${basePath}#areas` },
+    { label: "How it works", href: `${basePath}#process` },
+    { label: "Who it's for", href: `${basePath}#environments` },
+    { label: "Questions", href: `${basePath}#help` },
+  ];
+
   return (
     <footer
       id="contact"
@@ -59,13 +66,13 @@ export default function Footer() {
               Navigate
             </span>
             {NAV.map((n) => (
-              <a
+              <Link
                 key={n.href}
                 href={n.href}
                 className="font-mono text-[11px] uppercase tracking-[0.06em] transition-colors hover:text-accent"
               >
                 {n.label}
-              </a>
+              </Link>
             ))}
           </nav>
 

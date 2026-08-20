@@ -1,23 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { BarButton } from "./primitives";
-
-const NAV = [
-  { label: "What it does", href: "#areas" },
-  { label: "How it works", href: "#process" },
-  { label: "Who it's for", href: "#environments" },
-  { label: "Questions", href: "#help" },
-];
 
 /**
  * Fixed 64px header (spec §5).
  * Wordmark = crosshair glyph + mono name. Standalone brand; the
  * North Star Labs relationship is stated in the footer, not here.
+ *
+ * `basePath` lets non-/hunter routes (privacy, terms) point these
+ * section anchors back at /hunter. Defaults to "" so /hunter itself
+ * is untouched — same in-page hash links as always. #contact is left
+ * unprefixed everywhere: its target (the footer) travels with this
+ * component on every route, so it never needs the prefix.
  */
-export default function Header() {
+export default function Header({ basePath = "" }: { basePath?: string }) {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
+
+  const NAV = [
+    { label: "What it does", href: `${basePath}#areas` },
+    { label: "How it works", href: `${basePath}#process` },
+    { label: "Who it's for", href: `${basePath}#environments` },
+    { label: "Questions", href: `${basePath}#help` },
+  ];
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 40);
@@ -44,7 +51,7 @@ export default function Header() {
       >
         <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between px-gut">
           {/* wordmark */}
-          <a href="#top" className="flex items-center gap-2.5 text-text">
+          <Link href={`${basePath}#top`} className="flex items-center gap-2.5 text-text">
             <span
               aria-hidden="true"
               className="flex h-4 w-4 items-center justify-center font-mono text-[13px] leading-none text-accent"
@@ -54,18 +61,18 @@ export default function Header() {
             <span className="font-mono text-[13px] font-medium uppercase tracking-[0.08em]">
               Opportunity Hunter
             </span>
-          </a>
+          </Link>
 
           {/* desktop nav */}
           <nav className="hidden items-center gap-8 lg:flex">
             {NAV.map((n) => (
-              <a
+              <Link
                 key={n.href}
                 href={n.href}
                 className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-mute transition-colors hover:text-accent"
               >
                 {n.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -111,7 +118,7 @@ export default function Header() {
       >
         <nav className="flex h-full flex-col justify-center gap-2 px-gut">
           {NAV.map((n, i) => (
-            <a
+            <Link
               key={n.href}
               href={n.href}
               onClick={() => setOpen(false)}
@@ -119,7 +126,7 @@ export default function Header() {
               style={{ transitionDelay: `${i * 40}ms` }}
             >
               {n.label}
-            </a>
+            </Link>
           ))}
           <div className="mt-8 max-w-sm">
             <BarButton href="#contact" variant="accent">
