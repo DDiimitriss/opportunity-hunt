@@ -43,7 +43,7 @@ function DataInIcon() {
       stroke="var(--color-text-mute)"
       strokeWidth="1.5"
     >
-      <g strokeDasharray="130" className="ph-draw" style={{ animationDelay: "-10.5s" }}>
+      <g strokeDasharray="130" className="ph-draw" style={{ animationDelay: "-11.97s" }}>
         <rect x="1.5" y="6.5" width="43" height="29" />
         <path d="M1.5 13.5H44.5" />
         <path d="M5.5 10h3M10.5 10h3" />
@@ -73,7 +73,7 @@ function DecisionIcon() {
       stroke="var(--color-accent)"
       strokeWidth="1.4"
     >
-      <g strokeDasharray="130" className="ph-draw" style={{ animationDelay: "-7.5s" }}>
+      <g strokeDasharray="130" className="ph-draw" style={{ animationDelay: "-8.89s" }}>
         <path d="M4 9h9l22 24h9" />
         <path d="M4 33h9l22-24h9" />
         <path d="M40 5.5l4 3.5-4 3.5" strokeLinejoin="round" />
@@ -99,7 +99,7 @@ function ExecutionIcon() {
       stroke="var(--color-text-mute)"
       strokeWidth="1.5"
     >
-      <g strokeDasharray="130" className="ph-draw" style={{ animationDelay: "-4.5s" }}>
+      <g strokeDasharray="130" className="ph-draw" style={{ animationDelay: "-5.82s" }}>
         <path d="M2.5 33.5V8.5h14l4 5h22v20z" />
         <path d="M6 28.5h3M11 28.5h3M16 28.5h3" />
       </g>
@@ -107,7 +107,7 @@ function ExecutionIcon() {
         d="M31.9 22.6l4.6-2.6 4.6 2.6v5.3l-4.6 2.6-4.6-2.6z"
         fill="var(--color-accent)"
         stroke="var(--color-accent)"
-        style={{ transformOrigin: "36.5px 25.5px", animationDelay: "-4.5s" }}
+        style={{ transformOrigin: "36.5px 25.5px", animationDelay: "-5.82s" }}
         className="ph-appear"
       />
     </svg>
@@ -137,7 +137,7 @@ function ResultIcon() {
         strokeWidth="1.4"
         strokeDasharray="130"
         className="ph-draw"
-        style={{ animationDelay: "-1.5s" }}
+        style={{ animationDelay: "-3.02s" }}
       >
         <path d="M11 29L28 13" />
         <path d="M21 13h7v7" />
