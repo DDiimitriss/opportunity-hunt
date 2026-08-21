@@ -1,5 +1,5 @@
 import Section from "./Section";
-import { IconTile } from "./primitives";
+import ProcessDiagram from "./ProcessDiagram";
 
 const STEPS = [
   {
@@ -64,8 +64,8 @@ export default function Process() {
       spineAt={0}
     >
       <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-4">
-        {STEPS.map((s, i) => (
-          <div key={s.n} className="relative">
+        {STEPS.map((s) => (
+          <div key={s.n} className="relative min-w-0">
             <div className="flex items-center gap-3">
               <span className="flex h-[34px] w-[40px] items-center justify-center bg-bone font-mono text-[13px] font-medium text-text">
                 {s.n}
@@ -75,30 +75,7 @@ export default function Process() {
               </span>
             </div>
 
-            <div className="mt-8 flex items-center">
-              <IconTile>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                >
-                  {s.icon}
-                </svg>
-              </IconTile>
-
-              {/* dotted connector to the next step */}
-              {i < STEPS.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className="ml-3 hidden h-px flex-1 border-t border-dashed border-rule xl:block"
-                />
-              )}
-            </div>
-
-            <span className="mt-6 block font-mono text-[11px] font-medium uppercase tracking-[0.06em]">
+            <span className="mt-5 block font-mono text-[11px] font-medium uppercase tracking-[0.06em]">
               {s.title}
             </span>
             <p className="mt-3 max-w-[30ch] text-[15px] leading-[1.5] text-text-mute">
@@ -107,6 +84,8 @@ export default function Process() {
           </div>
         ))}
       </div>
+
+      <ProcessDiagram />
 
       <p className="mt-14 border-t border-dashed border-rule pt-8 font-mono text-[11px] uppercase leading-[1.7] tracking-[0.06em] text-text-mute">
         The rule: <span className="text-accent">verify before asserting</span> — no
