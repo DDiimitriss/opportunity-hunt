@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <div className={`${archivo.variable} ${jetbrains.variable} bg-paper font-display`}>
-      <Header basePath="/hunter" />
+      <Header basePath="/" />
       <main>
         <Section index="—" tag="Legal" title="Terms">
           <div className="max-w-[70ch]">
@@ -72,7 +72,7 @@ export default function TermsPage() {
           </div>
         </Section>
       </main>
-      <Footer basePath="/hunter" />
+      <Footer basePath="/" />
     </div>
   );
 }

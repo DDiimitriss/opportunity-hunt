@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { submitContact, type ContactState } from "@/app/hunter/actions";
+import { submitContact, type ContactState } from "@/app/actions";
 import { BarButton } from "./primitives";
 
 const initialState: ContactState = { ok: false };

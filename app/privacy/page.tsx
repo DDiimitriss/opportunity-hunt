@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <div className={`${archivo.variable} ${jetbrains.variable} bg-paper font-display`}>
-      <Header basePath="/hunter" />
+      <Header basePath="/" />
       <main>
         <Section index="—" tag="Legal" title="Privacy">
           <div className="max-w-[70ch]">
@@ -102,7 +102,7 @@ export default function PrivacyPage() {
           </div>
         </Section>
       </main>
-      <Footer basePath="/hunter" />
+      <Footer basePath="/" />
     </div>
   );
 }
