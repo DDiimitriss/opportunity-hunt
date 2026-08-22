@@ -35,12 +35,6 @@ export async function submitContact(
 
   const { name, email, message } = parsed.data;
 
-  // SANDBOX: nstarlabs.com is not yet verified in Resend, so
-  // CONTACT_FROM_EMAIL must remain onboarding@resend.dev and
-  // CONTACT_TO_EMAIL must remain the Resend account's signup address —
-  // Resend rejects any other recipient with a 403 until the domain is
-  // verified. Once nstarlabs.com is verified, change both values in
-  // .env.local only. No code change required.
   const from = process.env.CONTACT_FROM_EMAIL;
   const to = process.env.CONTACT_TO_EMAIL;
 
