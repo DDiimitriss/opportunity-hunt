@@ -15,7 +15,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Opportunity Hunter — Opportunities, found and proven",
   description:
-    "An always-on research engine that hunts the open web for real business opportunities, then verifies every claim against a live source before it reaches you.",
+    "A research engine that hunts the open web for real business opportunities, then verifies every claim against a live source before it reaches you.",
   openGraph: {
     title: "Opportunity Hunter",
     description:

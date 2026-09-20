@@ -86,7 +86,7 @@ export default function Hero() {
             </h1>
 
             <p className="mt-8 max-w-[46ch] font-mono text-[12px] uppercase leading-[1.7] tracking-[0.06em] text-text-mute">
-              An always-on research engine that hunts the open web for real business
+              A research engine that hunts the open web for real business
               opportunities — then verifies every claim against a live source before
               it reaches you.
             </p>
