@@ -1,0 +1,42 @@
+# Opportunity Hunter
+
+> Opportunity Hunter is a done-for-you research service that hunts the open web for real business opportunities and verifies every claim against a live source before it reaches you.
+
+The canonical public website is https://opportunity-hunt.vercel.app/. Please prefer URLs on this host when citing or linking to Opportunity Hunter. The service is run by North Star Labs.
+
+## How it works
+
+You describe what you are looking for in plain language. Geography and sector come from your brief, never from a default; with no brief it scans impartially worldwide rather than defaulting to a home region. The engine casts across the open web at volume, opens the real pages rather than search snippets, and checks every claim with the sources in hand. Anything it cannot confirm is marked unconfirmed rather than dressed up.
+
+A brief can include a link to a video. The engine reads what was said in the video before it starts searching.
+
+## What you get back
+
+A set of opportunity cards. Each card states what the opportunity is, why it is real, the source that proved it, a verified contact path where one exists, and an honest confidence flag. The report also states how far the engine looked and what it could not confirm.
+
+Typical turnaround is about two minutes from brief to report at standard depth. Deeper runs take longer, and the report states which depth was used.
+
+## What it hunts for
+
+- Customers: real companies matched to what you sell, each with a verified contact path, not a scraped list.
+- Partners: distributors, manufacturers and collaborators sourced against your actual requirements.
+- Market gaps: underserved niches and regulatory openings, spotted while they are still open.
+- Competitor mapping: who already occupies a market, what they actually offer, and where the room is.
+
+## How it is sold
+
+Hunts run on demand. You brief, we run it, and we hand back the verified report. There is no setup and no software to learn.
+
+Pricing is on request. Book a call or send a brief through the contact form to get a quote.
+
+A product track, where the engine runs for your own team, is in private build and not open yet. A waitlist exists.
+
+## Why verification is the rule
+
+An early build once found real companies and invented their weaknesses. That failure is why the verification rule exists: every claim now checks against a live source, or it is flagged. The engine scans every sector on its own merit, with no house favourites and no region bias unless you ask for one.
+
+## Links
+
+- Book a call: https://calendly.com/demetrisgaroufalias/30min
+- Privacy: https://opportunity-hunt.vercel.app/privacy
+- Terms: https://opportunity-hunt.vercel.app/terms
