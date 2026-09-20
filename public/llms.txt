@@ -18,6 +18,8 @@ Typical turnaround is about two minutes from brief to report at standard depth. 
 
 ## What it hunts for
 
+Hunts cover B2B and B2C: buyers, suppliers, partners and market openings.
+
 - Customers: real companies matched to what you sell, each with a verified contact path, not a scraped list.
 - Partners: distributors, manufacturers and collaborators sourced against your actual requirements.
 - Market gaps: underserved niches and regulatory openings, spotted while they are still open.
