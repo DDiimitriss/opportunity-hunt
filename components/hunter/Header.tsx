@@ -61,12 +61,19 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
             onClick={closeMenu}
             className="flex items-center gap-2.5 text-text"
           >
-            <span
+            <svg
               aria-hidden="true"
-              className="flex h-4 w-4 items-center justify-center font-mono text-[13px] leading-none text-accent"
+              viewBox="0 0 330 120"
+              className="h-5 w-auto shrink-0"
             >
-              +
-            </span>
+              <g fill="currentColor">
+                <path d="M40 44 L56 60 L40 76 L33 69 L42 60 L33 51 Z" />
+                <path d="M66 44 L82 60 L66 76 L59 69 L68 60 L59 51 Z" />
+                <rect x="86" y="56.5" width="118" height="7" />
+                <path d="M230 10 L240 50 L320 60 L240 70 L230 110 L220 70 L190 60 L220 50 Z" />
+              </g>
+              <path d="M230 51 L239 60 L230 69 L221 60 Z" fill="#E4501B" />
+            </svg>
             <span className="font-mono text-[13px] font-medium uppercase tracking-[0.08em]">
               Opportunity Hunter
             </span>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 172" role="img" aria-label="Opportunity Hunter construction mark">
+  <title>Opportunity Hunter construction mark</title>
+  <g stroke="currentColor" fill="none" opacity="0.5">
+    <circle cx="230" cy="86" r="62" stroke-width="1" stroke-dasharray="5 5"/>
+    <path d="M230 12 L230 20 M230 152 L230 160 M162 86 L154 86" stroke-width="1.4"/>
+  </g>
+  <g fill="currentColor">
+    <path d="M40 70 L56 86 L40 102 L33 95 L42 86 L33 77 Z"/>
+    <path d="M66 70 L82 86 L66 102 L59 95 L68 86 L59 77 Z"/>
+    <rect x="86" y="82.5" width="118" height="7"/>
+    <path d="M230 36 L240 76 L320 86 L240 96 L230 136 L220 96 L190 86 L220 76 Z"/>
+  </g>
+  <path d="M230 77 L239 86 L230 95 L221 86 Z" fill="#E4501B"/>
+</svg>
