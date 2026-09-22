@@ -14,7 +14,7 @@ export default function TermsPage() {
     <div className={`${archivo.variable} ${jetbrains.variable} bg-paper font-display`}>
       <Header basePath="/" />
       <main>
-        <Section index="—" tag="Legal" title="Terms">
+        <Section index="—" tag="Legal" title="Terms" titleAs="h1">
           <div className="max-w-[70ch]">
             <div className="border-t border-dashed border-rule pt-8">
               <h3 className="text-[clamp(22px,2.2vw,30px)] font-medium leading-[1.1] tracking-[-0.02em]">

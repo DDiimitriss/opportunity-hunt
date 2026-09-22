@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     <div className={`${archivo.variable} ${jetbrains.variable} bg-paper font-display`}>
       <Header basePath="/" />
       <main>
-        <Section index="—" tag="Legal" title="Privacy">
+        <Section index="—" tag="Legal" title="Privacy" titleAs="h1">
           <div className="max-w-[70ch]">
             <p className="text-[15px] leading-[1.6] text-text-mute">
               This page explains what happens to your information when you use this site.

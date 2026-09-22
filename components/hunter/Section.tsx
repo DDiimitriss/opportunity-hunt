@@ -23,6 +23,7 @@ export default function Section({
   index,
   tag,
   title,
+  titleAs: TitleTag = "h2",
   tone = "paper",
   quote,
   spineAt = 0,
@@ -33,6 +34,7 @@ export default function Section({
   index: string;
   tag: string;
   title?: string;
+  titleAs?: "h1" | "h2";
   tone?: Tone;
   quote?: ReactNode;
   spineAt?: number;
@@ -52,7 +54,7 @@ export default function Section({
         {/* left rail */}
         <div className="lg:pr-10">
           <SectionTag index={index} label={tag} />
-          {title && <h2 className="font-medium tracking-[-0.02em] leading-[1.05] text-[clamp(34px,3.6vw,54px)] mt-6 max-w-[14ch]">{title}</h2>}
+          {title && <TitleTag className="font-medium tracking-[-0.02em] leading-[1.05] text-[clamp(34px,3.6vw,54px)] mt-6 max-w-[14ch]">{title}</TitleTag>}
           {quote}
         </div>
 
