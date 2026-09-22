@@ -55,14 +55,15 @@ export default function TypedWord({
   return (
     <>
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true" className="relative inline-grid">
+      <span aria-hidden="true" className="inline-grid">
         <span className="invisible" style={{ gridArea: "1 / 1" }}>
           {text}
+          <span style={{ fontWeight: 300 }}>|</span>
         </span>
         <span className={className} style={{ gridArea: "1 / 1" }}>
           {shown || "\u00a0"}
           {animate && (
-            <span className="hunter-caret absolute" aria-hidden="true">
+            <span className="hunter-caret" aria-hidden="true">
               |
             </span>
           )}
