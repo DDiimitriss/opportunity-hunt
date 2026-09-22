@@ -164,3 +164,16 @@ body {
     transform: rotate(360deg);
   }
 }
+
+@keyframes hunter-caret {
+  50% { opacity: 0; }
+}
+
+.hunter-caret {
+  animation: hunter-caret 1s step-end infinite;
+  font-weight: 300;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hunter-caret { display: none; }
+}

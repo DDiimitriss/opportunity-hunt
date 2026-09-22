@@ -1,5 +1,6 @@
 import GridLines from "./GridLines";
 import DotWave from "./DotWave";
+import TypedWord from "./TypedWord";
 import { BarButton, SectionTag } from "./primitives";
 
 /* Flow diagram (spec §7B) — static build.
@@ -82,7 +83,7 @@ export default function Hero() {
           {/* headline column */}
           <div className="lg:pl-10 lg:pr-16">
             <h1 className="max-w-[15ch] font-medium leading-[0.95] tracking-[-0.03em] text-[clamp(48px,6.2vw,92px)]">
-              Opportunities, found and <span className="text-accent">proven</span>.
+              Opportunities, found and <TypedWord text="proven" className="text-accent" />.
             </h1>
 
             <p className="mt-8 max-w-[46ch] font-mono text-[12px] uppercase leading-[1.7] tracking-[0.06em] text-text-mute">
