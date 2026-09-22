@@ -8,6 +8,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
       },
     ],
+    sitemap: "https://opportunity-hunt.vercel.app/sitemap.xml",
     host: "https://opportunity-hunt.vercel.app",
   };
 }
