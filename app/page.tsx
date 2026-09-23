@@ -23,11 +23,20 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Opportunity Hunter",
-    description:
-      "Verified business opportunities — sourced, proven, and delivered in minutes.",
-    url: SITE_URL,
     type: "website",
+    siteName: "Opportunity Hunter",
+    title: "Opportunity Hunter — Opportunities, found and proven",
+    description:
+      "A research engine that hunts the open web for real business opportunities, then verifies every claim against a live source before it reaches you.",
+    url: SITE_URL,
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Opportunity Hunter — Opportunities, found and proven",
+      },
+    ],
   },
 };
 
