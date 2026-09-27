@@ -17,6 +17,10 @@ const FeatureSchema = z.object({
   get: z.string().min(1),
   example: z.string().min(1),
   freeTest: z.boolean(),
+  howItWorks: z.array(z.string().min(1)).min(1),
+  goodFor: z.string().min(1),
+  sources: z.string().min(1).optional(),
+  wontDo: z.string().min(1).optional(),
 });
 
 const BundleSchema = z.object({
@@ -114,6 +118,15 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "Your full questions in plain words, not just a link.",
       get: "A PDF report. Every figure carries a source link or is marked unverified. It ends with What could not be established and Sources, and gives no advice or verdict unless you ask for one.",
       example: "What does company X do, what do its services cost in Cyprus, and how would it appoint a representative there? You receive one section per question, then what could not be established, then the sources.",
+      howItWorks: [
+        "You write your questions.",
+        "It searches the live web and collects sources.",
+        "It writes one section per question, using only what the sources show.",
+        "Anything it can't source goes to What could not be established.",
+      ],
+      goodFor: "Checking a company before a meeting, understanding costs or rules in a new market, or getting a sourced answer to one specific business question.",
+      sources: "Official and government sources first, then the company's own pages, then established news outlets. It never takes facts or figures from complaint sites or forums.",
+      wontDo: "Give advice or a verdict unless you ask for one, or guess a figure it can't source.",
     },
     {
       id: "fullreport", section: "research", name: "Full report", freeTest: false,
@@ -121,6 +134,16 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "Every question you want answered. You also choose impartial or advisory, the language, and optional cover details: prepared for, client, classification.",
       get: "A PDF report with one section per part of your request. Every figure is source-linked, anything unsourced moves to What could not be established, and all sources are merged into one list.",
       example: "What does company X do, what does it charge in Cyprus, who competes with it there? You approve the planned sections, then receive the full report.",
+      howItWorks: [
+        "You write your questions and choose impartial or advisory, plus the language.",
+        "It plans 5 to 12 sections and shows them to you. Nothing is researched yet.",
+        "You approve.",
+        "It researches each section on the live web and writes it.",
+        "All sources are merged into one list.",
+      ],
+      goodFor: "A complete picture of a company or market before a big decision, or a report you will share with partners or investors.",
+      sources: "Every figure links to its source. Numbers it calculates show their inputs and working, and are labelled estimates.",
+      wontDo: "Research anything before you approve the plan, or include a figure it can't source.",
     },
     {
       id: "dd", section: "research", name: "Due diligence", freeTest: false,
@@ -128,6 +151,13 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "The company name, website, country, and what you want to know.",
       get: "Who they are, their reputation, warning signs, and open questions.",
       example: "Supplier Y, website, Greece: are they established, and are there complaints about late delivery?",
+      howItWorks: [
+        "You give the company's name, website, country and your question.",
+        "It checks who they are, their reputation and any warning signs.",
+        "It returns its findings and the open questions.",
+      ],
+      goodFor: "Checking a new supplier, distributor or partner before you sign or pay.",
+      wontDo: "Replace a legal, financial or on-site audit. It works from public information only.",
     },
     {
       id: "strategy", section: "research", name: "Strategy", freeTest: false,
@@ -135,6 +165,12 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "A description of the company. More detail gives a sharper plan.",
       get: "Positioning, priorities, and next moves.",
       example: "Family olive oil producer in Cyprus, selling locally, wants to export.",
+      howItWorks: [
+        "You describe the company or idea.",
+        "It sets out positioning, priorities and next moves.",
+      ],
+      goodFor: "A first roadmap for a new product, market or business.",
+      wontDo: "Know what you don't tell it. More detail gives a sharper plan.",
     },
     {
       id: "seo", section: "research", name: "SEO", freeTest: false,
@@ -142,6 +178,12 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "The business, website, market, and main products.",
       get: "Keywords, pages to create, and fixes to make.",
       example: "Dental clinic in Limassol, website, main services.",
+      howItWorks: [
+        "You give the business, website, market and products.",
+        "It lists keywords, pages to create and fixes to make.",
+      ],
+      goodFor: "Knowing what to change so customers find you on Google.",
+      wontDo: "Change your website, or guarantee rankings.",
     },
     {
       id: "geo", section: "research", name: "GEO", freeTest: false,
@@ -149,6 +191,12 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "The business, website, market, and main products.",
       get: "The content and signals to add.",
       example: "Boutique hotel in Paphos, website, main guest types.",
+      howItWorks: [
+        "You give the business details.",
+        "It lists the content and signals that make AI assistants cite you.",
+      ],
+      goodFor: "Showing up when customers ask ChatGPT, Claude, Perplexity or Gemini for a recommendation.",
+      wontDo: "Guarantee citations. AI answers change over time.",
     },
     {
       id: "guide", section: "research", name: "Full guide", freeTest: false,
@@ -156,6 +204,12 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "A description of the company.",
       get: "One combined guide covering all three, the longest and most complete of the four.",
       example: "Accounting firm in Nicosia serving small businesses, website.",
+      howItWorks: [
+        "Strategy, SEO and GEO run together.",
+        "They come back as one guide.",
+      ],
+      goodFor: "A complete plan for a business in one document.",
+      wontDo: "Change your website or guarantee results.",
     },
     {
       id: "opportunity", section: "find", name: "Opportunity hunt", freeTest: false,
@@ -163,6 +217,13 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "What to hunt for, and a depth setting.",
       get: "A scored list of openings.",
       example: "EU distributors for Greek wines.",
+      howItWorks: [
+        "You say what to hunt for and how deep.",
+        "It searches for leads, partners, products or gaps.",
+        "It scores each one.",
+      ],
+      goodFor: "Finding distributors, suppliers, partners or market gaps.",
+      wontDo: "Steer you toward any sector or region you didn't ask for.",
     },
     {
       id: "matchmaker", section: "find", name: "Matchmaker", freeTest: false,
@@ -170,6 +231,14 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "Who you are (side A) and what you want to find (side B).",
       get: "A ranked shortlist with fit verdicts and contact paths. Every figure is source-linked or marked unverified. Delivered as a PDF.",
       example: "Side A: PDF-to-Excel tool for bookkeepers. Side B: bookkeeping communities that could promote it.",
+      howItWorks: [
+        "You describe yourself (side A) and who you want to find (side B).",
+        "It finds real, named candidates worldwide.",
+        "It ranks them with a fit verdict and a contact path.",
+      ],
+      goodFor: "Finding distributors, partners, communities or buyers that fit you.",
+      sources: "Every figure is source-linked or marked unverified.",
+      wontDo: "List a candidate it can't name.",
     },
     {
       id: "briefing", section: "find", name: "Morning briefing", freeTest: false,
@@ -177,6 +246,13 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "A focus, or leave it empty for a neutral worldwide scan.",
       get: "Findings with green, yellow or red verdicts.",
       example: "Focus: AI tools for small business.",
+      howItWorks: [
+        "You set a focus, or leave it empty.",
+        "It scans what is new.",
+        "It marks each finding green, yellow or red.",
+      ],
+      goodFor: "A fast daily view of what is changing in your field.",
+      wontDo: "Favour any sector or region unless you set one as the focus.",
     },
     {
       id: "customhunt", section: "find", name: "Custom hunt", freeTest: false,
@@ -184,6 +260,13 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "Video links, your own instructions, or both.",
       get: "A report on what those sources show.",
       example: "Three video links plus: focus on services a small agency could resell.",
+      howItWorks: [
+        "You give video links, instructions, or both.",
+        "It studies exactly those.",
+        "It reports what they show.",
+      ],
+      goodFor: "Getting the useful parts of long videos or specific sources without watching them all.",
+      wontDo: "Go beyond the sources and instructions you give it.",
     },
     {
       id: "pastmatches", section: "find", name: "Past matches", freeTest: false,
@@ -191,6 +274,9 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "Nothing. Click a shortlist to open it.",
       get: "Your saved shortlists, newest first.",
       example: "Reopen last month's distributor shortlist before a call.",
+      howItWorks: ["Every Matchmaker shortlist you make is saved, newest first."],
+      goodFor: "Going back to a shortlist before a call or a follow-up.",
+      wontDo: "Show anyone else's shortlists.",
     },
     {
       id: "picture", section: "create", name: "Create an image", freeTest: false,
@@ -198,6 +284,11 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "What it should show, and an optional style.",
       get: "The image, usually in under a minute.",
       example: "Mediterranean café terrace at golden hour, photographic.",
+      howItWorks: [
+        "You describe the picture and an optional style.",
+        "It generates it, usually in under a minute.",
+      ],
+      goodFor: "Social posts, presentations and product mock-ups.",
     },
     {
       id: "editpic", section: "create", name: "Edit an image", freeTest: false,
@@ -205,6 +296,12 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "A picture link, or your last picture, plus the change you want.",
       get: "The edited image.",
       example: "Turn this product photo into a winter scene.",
+      howItWorks: [
+        "You give a picture link, or use your last picture.",
+        "You describe the change.",
+        "It returns the edited version.",
+      ],
+      goodFor: "New seasons, settings or styles for photos you already have.",
     },
     {
       id: "docbuilder", section: "create", name: "Build a report", freeTest: false,
@@ -212,6 +309,12 @@ export const catalog: Catalog = CatalogSchema.parse({
       give: "What it is for, who reads it, the sections, the tone, and the facts to include.",
       get: "A formatted report, letter, one-pager or brochure.",
       example: "One-page company profile for a trade fair, formal tone, three sections.",
+      howItWorks: [
+        "You say what it is for, who reads it, the sections, the tone and the facts to include.",
+        "It builds the formatted document.",
+      ],
+      goodFor: "Company profiles, one-pagers, letters and brochures.",
+      wontDo: "Draft contracts or legal agreements.",
     },
   ],
 });
