@@ -22,6 +22,7 @@ const FeatureSchema = z.object({
 const BundleSchema = z.object({
   id: SectionId,
   name: z.string().min(1),
+  role: z.string().min(1),
   priceCents: z.number().int().positive(),
   allowance: z.string().min(1).optional(),
 });
@@ -29,8 +30,10 @@ const BundleSchema = z.object({
 const ComboSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
+  role: z.string().min(1),
   sections: z.array(SectionId).min(2),
   priceCents: z.number().int().positive(),
+  recommended: z.boolean().optional(),
 });
 
 const CatalogSchema = z
@@ -45,6 +48,9 @@ const CatalogSchema = z
   .superRefine((c, ctx) => {
     if (c.features.filter((f) => f.freeTest).length !== 1) {
       ctx.addIssue({ code: "custom", message: "Exactly one free-test feature is required." });
+    }
+    if (c.combos.filter((combo) => combo.recommended).length > 1) {
+      ctx.addIssue({ code: "custom", message: "At most one recommended combination is allowed." });
     }
     for (const combo of c.combos) {
       const sum = combo.sections.reduce(
@@ -68,15 +74,38 @@ export const catalog: Catalog = CatalogSchema.parse({
   vatIncluded: false,
   billing: "monthly",
   bundles: [
-    { id: "research", name: "Research & Analysis", priceCents: 24900, allowance: "One report per day, one Full report per week" },
-    { id: "find", name: "Find Opportunities", priceCents: 14900 },
-    { id: "create", name: "Create", priceCents: 1900 },
+    {
+      id: "research", name: "Research & Analysis", priceCents: 24900,
+      role: "Answers the questions you ask about a company, market or idea, with every figure sourced.",
+      allowance: "One report per day, one Full report per week",
+    },
+    {
+      id: "find", name: "Find Opportunities", priceCents: 14900,
+      role: "Finds new leads, partners, products and market gaps for you, scored and ranked.",
+    },
+    {
+      id: "create", name: "Create", priceCents: 1900,
+      role: "Produces the images and formatted documents you need to present your work.",
+    },
   ],
   combos: [
-    { id: "find-create", name: "Find + Create", sections: ["find", "create"], priceCents: 15900 },
-    { id: "research-create", name: "Research + Create", sections: ["research", "create"], priceCents: 25900 },
-    { id: "find-research", name: "Find + Research", sections: ["find", "research"], priceCents: 34900 },
-    { id: "all", name: "All three", sections: ["research", "find", "create"], priceCents: 37900 },
+    {
+      id: "find-create", name: "Find + Create", sections: ["find", "create"], priceCents: 15900,
+      role: "Find openings, then present them.",
+    },
+    {
+      id: "research-create", name: "Research + Create", sections: ["research", "create"], priceCents: 25900,
+      role: "Research a subject, then turn the findings into finished material.",
+    },
+    {
+      id: "find-research", name: "Find + Research", sections: ["find", "research"], priceCents: 34900,
+      role: "Find openings, then check them in depth before you commit.",
+      recommended: true,
+    },
+    {
+      id: "all", name: "All three", sections: ["research", "find", "create"], priceCents: 37900,
+      role: "Every feature: find openings, research them, and present the results.",
+    },
   ],
   features: [
     {

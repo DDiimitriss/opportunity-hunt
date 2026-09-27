@@ -33,7 +33,7 @@ export default function Section({
 }: {
   index: string;
   tag: string;
-  title?: string;
+  title?: ReactNode;
   titleAs?: "h1" | "h2";
   tone?: Tone;
   quote?: ReactNode;

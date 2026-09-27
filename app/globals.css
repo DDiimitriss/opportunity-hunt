@@ -147,6 +147,33 @@ body {
   }
 }
 
+@keyframes word-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.8em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Plain hand-written class (not a Tailwind arbitrary-value utility):
+   Tailwind's `animate-[word-rise_...]` bracket syntax compiled the
+   class rule but silently dropped the @keyframes block itself in
+   this pipeline. Written by hand instead, matching .hunter-caret
+   below — the one animation in this file already proven to survive
+   compilation. */
+.word-rise {
+  animation: word-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-rise {
+    animation: none;
+  }
+}
+
 @keyframes hunter-caret {
   50% { opacity: 0; }
 }
