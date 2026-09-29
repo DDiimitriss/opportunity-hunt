@@ -77,7 +77,7 @@ export default function BoardPage() {
                             <p className="mt-1 text-[13px] leading-[1.4] text-text-mute">{feature.does}</p>
                           </div>
                           {feature.freeTest ? (
-                            <span className="shrink-0 bg-ink px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-paper transition-colors duration-200 motion-reduce:transition-none group-hover:bg-accent group-hover:text-ink">
+                            <span className="shrink-0 bg-ink px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-text-invert transition-colors duration-200 motion-reduce:transition-none group-hover:bg-amber group-hover:text-on-amber">
                               Try it free →
                             </span>
                           ) : (

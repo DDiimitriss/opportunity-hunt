@@ -1,15 +1,15 @@
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { Chakra_Petch, IBM_Plex_Mono } from "next/font/google";
 
-export const archivo = Archivo({
+export const archivo = Chakra_Petch({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-archivo",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-display-face",
   display: "swap",
 });
 
-export const jetbrains = JetBrains_Mono({
+export const jetbrains = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
-  variable: "--font-jetbrains",
+  variable: "--font-mono-face",
   display: "swap",
 });

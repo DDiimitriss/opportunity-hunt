@@ -211,7 +211,7 @@ function ComboBox({ combo }: { combo: Combo }) {
       <div className="mt-auto pt-6">
         <BarButton
           href="/#contact"
-          variant={combo.recommended ? "accent" : "secondary"}
+          variant={combo.recommended ? "amber" : "secondary"}
           className={LINK_FOCUS}
         >
           Choose {combo.name}

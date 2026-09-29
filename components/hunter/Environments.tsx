@@ -187,10 +187,10 @@ export default function Environments() {
       </div>
 
       <div className="mt-14 grid max-w-[520px] grid-cols-1 gap-3 border-t border-dashed border-rule pt-8 sm:grid-cols-2">
-        <BarButton href="#contact" variant="accent">
+        <BarButton href="#contact" variant="secondary">
           Request a sample hunt
         </BarButton>
-        <BarButton href="#contact" variant="primary">
+        <BarButton href="#contact" variant="secondary">
           Join the waitlist
         </BarButton>
       </div>

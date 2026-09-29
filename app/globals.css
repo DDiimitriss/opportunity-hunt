@@ -1,15 +1,74 @@
 @import "tailwindcss";
 
+/* ============================================================
+   THEME — day/night raw variables.
+   Switched by OS preference (prefers-color-scheme) or an explicit
+   data-theme attribute set by ThemeToggle.tsx / the no-flash inline
+   script in layout.tsx. The @theme block below maps every existing
+   --color-* token onto these, so no component needs to change.
+   ============================================================ */
+:root {
+  /* DAY (default) */
+  --bg: #e9ece8;
+  --panel: #f6f7f4;
+  --deep: #1a1f22;
+  --text: #1a1f22;
+  --mute: #5b6468;
+  --rule: rgba(26, 31, 34, 0.14);
+  --accent: #9a5b0b; /* darker amber so text passes contrast on light grey */
+  --dot: rgba(26, 31, 34, 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="day"]) {
+    /* NIGHT (OS default when dark, unless the visitor picked Day) */
+    --bg: #3c3e41;
+    --panel: #484b4f;
+    --deep: #2e3033;
+    --text: #eceae5;
+    --mute: #b3b6ba;
+    --rule: rgba(236, 234, 229, 0.16);
+    --accent: #f2a33a;
+    --dot: rgba(236, 234, 229, 0.55);
+  }
+}
+
+:root[data-theme="night"] {
+  --bg: #3c3e41;
+  --panel: #484b4f;
+  --deep: #2e3033;
+  --text: #eceae5;
+  --mute: #b3b6ba;
+  --rule: rgba(236, 234, 229, 0.16);
+  --accent: #f2a33a;
+  --dot: rgba(236, 234, 229, 0.55);
+}
+
+:root[data-theme="day"] {
+  --bg: #e9ece8;
+  --panel: #f6f7f4;
+  --deep: #1a1f22;
+  --text: #1a1f22;
+  --mute: #5b6468;
+  --rule: rgba(26, 31, 34, 0.14);
+  --accent: #9a5b0b;
+  --dot: rgba(26, 31, 34, 0.35);
+}
+
+html,
 body {
-  background: var(--color-paper);
-  color: var(--color-text);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-display);
 }
 
 /* ============================================================
    OPPORTUNITY HUNTER — DESIGN TOKENS
-   Tailwind v4 syntax. APPEND this block to app/globals.css,
-   AFTER the existing `@import "tailwindcss";` line.
+   Tailwind v4 syntax. Every existing token name is kept — only its
+   value now resolves through the theme variables above (or, for the
+   new fixed brand colours, a literal). `@theme inline` keeps these
+   as live var() references rather than baking in a value at build
+   time, which is what makes runtime theme-switching work.
 
    v4 has no tailwind.config.js by default — tokens declared
    here become real utilities (bg-paper, text-accent, font-mono…).
@@ -19,27 +78,39 @@ body {
 
 @theme inline {
   /* surfaces */
-  --color-paper: #f1efea;
-  --color-paper-warm: #e3e0d8;
-  --color-ink: #232220;
-  --color-bone: #ffffff;
+  --color-paper: var(--bg);
+  --color-paper-warm: var(--panel);
+  --color-ink: var(--deep);
+  --color-bone: var(--panel); /* was a fixed #ffffff; now theme-following, no pure white */
 
   /* text */
-  --color-text: #1a1918;
-  --color-text-mute: #6e6b66;
-  --color-text-invert: #f1efea;
+  --color-text: var(--text);
+  --color-text-mute: var(--mute);
+  --color-text-invert: #eceae5;
 
   /* accent — single, load-bearing */
-  --color-accent: #e4501b;
+  --color-accent: var(--accent);
 
   /* lines */
-  --color-rule: rgba(26, 25, 24, 0.14);
-  --color-rule-accent: rgba(228, 80, 27, 0.45);
+  --color-rule: var(--rule);
+  --color-rule-accent: color-mix(in srgb, var(--accent) 45%, transparent);
   --color-rule-invert: rgba(241, 239, 234, 0.16);
 
+  /* dot-cloud backgrounds (FeatureShowcase halftone, DotWave canvas) */
+  --color-dot: var(--dot);
+
+  /* bundle / brand accents (fixed, do not vary by theme) */
+  --color-find: #3dd68c;
+  --color-research: #6cc8f0;
+  --color-create: #b79cf2;
+
+  /* primary-button colour (fixed, do not vary by theme) */
+  --color-amber: #f2a33a;
+  --color-on-amber: #2a2c2f;
+
   /* type — bound to next/font variables set in layout */
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
 
   /* rhythm */
   --spacing-gut: 24px;

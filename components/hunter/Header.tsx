@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BarButton } from "./primitives";
+import ThemeToggle from "./ThemeToggle";
 
 /**
  * Fixed 64px header (spec §5).
@@ -99,6 +100,7 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
                 Request a hunt
               </BarButton>
             </div>
+            <ThemeToggle />
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -146,7 +148,7 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
             </Link>
           ))}
           <div className="mt-8 max-w-sm">
-            <BarButton href="#contact" variant="accent" onClick={closeMenu}>
+            <BarButton href="#contact" variant="secondary" onClick={closeMenu}>
               Request a sample hunt
             </BarButton>
           </div>

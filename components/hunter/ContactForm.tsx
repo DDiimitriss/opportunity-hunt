@@ -90,7 +90,7 @@ export default function ContactForm() {
         </p>
       )}
 
-      <BarButton variant="accent" type="submit" disabled={pending}>
+      <BarButton variant="amber" type="submit" disabled={pending}>
         {pending ? "Sending…" : "Let's talk"}
       </BarButton>
     </form>

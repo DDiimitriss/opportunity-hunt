@@ -116,11 +116,11 @@ export default function FeatureShowcase({
           key={active.id}
           className="tile-in relative flex aspect-square items-center justify-center overflow-hidden bg-paper-warm"
           style={{
-            backgroundImage: "radial-gradient(circle, var(--color-ink) 1.1px, transparent 1.3px)",
+            backgroundImage: "radial-gradient(circle, var(--color-dot) 1.1px, transparent 1.3px)",
             backgroundSize: "8px 8px",
           }}
         >
-          <span className="bg-paper px-4 py-2 font-mono font-medium leading-none text-ink text-[clamp(96px,12vw,160px)]">
+          <span className="bg-paper px-4 py-2 font-mono font-medium leading-none text-text text-[clamp(96px,12vw,160px)]">
             {nn}
           </span>
         </div>
@@ -183,7 +183,7 @@ export default function FeatureShowcase({
               type="button"
               onClick={goNext}
               aria-label="Next feature"
-              className={`flex h-14 w-14 items-center justify-center bg-ink text-paper transition-opacity duration-200 motion-reduce:transition-none hover:opacity-85 ${FOCUS}`}
+              className={`flex h-14 w-14 items-center justify-center bg-ink text-text-invert transition-opacity duration-200 motion-reduce:transition-none hover:opacity-85 ${FOCUS}`}
             >
               →
             </button>

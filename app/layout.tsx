@@ -37,7 +37,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        {/* Applies a saved Night/Day theme choice before first paint, so a
+            reload never flashes back to Auto. See components/hunter/ThemeToggle.tsx. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{var t=localStorage.getItem("oh-theme");if(t==="night"||t==="day"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}',
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

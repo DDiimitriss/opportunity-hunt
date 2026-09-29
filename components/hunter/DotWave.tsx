@@ -29,10 +29,16 @@ export default function DotWave() {
     let t = 0;
     let last = 0;
     let raf = 0;
+    let dotColor = "rgba(35,34,32,0.42)"; // overwritten by readDotColor() before first draw
 
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+
+    const readDotColor = () => {
+      const v = getComputedStyle(document.documentElement).getPropertyValue("--dot").trim();
+      if (v) dotColor = v;
+    };
 
     const bayer = [
       [0, 8, 2, 10],
@@ -63,7 +69,7 @@ export default function DotWave() {
       ctx.clearRect(0, 0, w, h);
       const cols = Math.ceil(w / cell);
       const rows = Math.ceil(h / cell);
-      ctx.fillStyle = "rgba(35,34,32,0.42)";
+      ctx.fillStyle = dotColor;
       for (let cx = 0; cx < cols; cx++) {
         const u = cx / cols;
         for (let cy = 0; cy < rows; cy++) {
@@ -101,12 +107,31 @@ export default function DotWave() {
       raf = requestAnimationFrame(tick);
     };
 
+    readDotColor();
     resize();
     window.addEventListener("resize", resize);
     if (!reduced) raf = requestAnimationFrame(tick);
 
+    // Theme can change without a reload: an explicit data-theme pick
+    // (MutationObserver) or the OS switching light/dark while on Auto
+    // (matchMedia). Either way, re-read --dot and, if the animation loop
+    // isn't running (reduced motion), redraw the single static frame.
+    const onThemeChange = () => {
+      readDotColor();
+      if (reduced) draw();
+    };
+    const themeObserver = new MutationObserver(onThemeChange);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    colorSchemeQuery.addEventListener("change", onThemeChange);
+
     return () => {
       window.removeEventListener("resize", resize);
+      themeObserver.disconnect();
+      colorSchemeQuery.removeEventListener("change", onThemeChange);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);

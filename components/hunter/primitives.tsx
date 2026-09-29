@@ -20,7 +20,7 @@ export function SectionTag({ index, label }: { index: string; label: string }) {
    BAR BUTTON — spec §5
    Sharp corners, wipes from left on hover, no scale/shadow.
    ------------------------------------------------------------------ */
-type BarVariant = "secondary" | "primary" | "accent";
+type BarVariant = "secondary" | "primary" | "accent" | "amber";
 
 export function BarButton({
   children,
@@ -50,15 +50,17 @@ export function BarButton({
   ].join(" ");
 
   const skins: Record<BarVariant, string> = {
-    secondary: "bg-bone text-text hover:text-bone",
-    primary: "bg-ink text-text-invert hover:text-ink",
+    secondary: "bg-bone text-text hover:text-text-invert",
+    primary: "bg-ink text-text-invert hover:text-text",
     accent: "bg-accent text-bone hover:text-accent",
+    amber: "bg-amber text-on-amber hover:text-amber",
   };
 
   const wipes: Record<BarVariant, string> = {
     secondary: "bg-ink",
     primary: "bg-paper",
     accent: "bg-ink",
+    amber: "bg-ink",
   };
 
   const inner = (

@@ -93,10 +93,10 @@ export default function Hero() {
             </p>
 
             <div className="mt-10 grid max-w-[560px] grid-cols-1 gap-3 sm:grid-cols-2">
-              <BarButton href="#contact" variant="accent">
+              <BarButton href="#contact" variant="secondary">
                 Request a sample hunt
               </BarButton>
-              <BarButton href="https://calendly.com/demetrisgaroufalias/30min" variant="primary">
+              <BarButton href="https://calendly.com/demetrisgaroufalias/30min" variant="amber">
                 Book a call
               </BarButton>
             </div>
