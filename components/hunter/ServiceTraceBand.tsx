@@ -1,29 +1,40 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  MessageSquareText,
+  Crosshair,
+  FileSearch,
+  PenTool,
+  PackageCheck,
+  type LucideIcon,
+} from "lucide-react";
 
 type Service = "find" | "research" | "create";
 
-const NODE_SIZE = 16; // px, brief/lane square nodes
-const RESULT_NODE_SIZE = 26; // px, the larger RESULT node
+const FRAME_SIZE = 46; // px, icon frame (brief + lane nodes)
+const RESULT_FRAME_SIZE = 56; // px, RESULT's frame — proportionally larger
+const ICON_SIZE = 26;
+const RESULT_ICON_SIZE = 32;
+const ICON_IDLE_OPACITY = 0.6;
+const GLOW_FADE_S = 0.6; // icon frame glow fade after a packet passes/arrives
+
 const CELL_PATH = 6; // px — pitch of dots along each path
 const DOT_PX = 2; // base trace-dot size
 const HEAD_PX = 5; // comet head size
 const TAIL_COUNT = 12; // comet tail length, in dots
 const GLOW_BLUR_PACKET = 10; // shadowBlur on packet heads
-const GLOW_BLUR_NODE = 6; // shadowBlur on glowing nodes
 const LANE_DOT_ALPHA = 0.7; // ceiling for a lane's own path-dot alpha (x brightness)
 
-const BRIGHTNESS_IDLE = 0.35; // no service picked: lane paths/nodes at a soft baseline
-const BRIGHTNESS_SELECTED = 1; // the picked lane: full brightness, node glows
+const BRIGHTNESS_IDLE = 0.35; // no service picked: lane paths at a soft baseline
+const BRIGHTNESS_SELECTED = 1; // the picked lane: full brightness
 const BRIGHTNESS_OTHER = 0.15; // the other two, once one is picked
-const RESULT_BASE = 0.5; // RESULT node baseline glow, no selection
-const RESULT_SELECTED = 1; // RESULT node steady glow, once a service is picked
+const RESULT_BASE = ICON_IDLE_OPACITY; // RESULT baseline, no selection
+const RESULT_SELECTED = 1; // RESULT steady glow, once a service is picked
 const EASE_S = 0.4; // ~400ms ease between brightness states
 
 const PERIOD_IDLE_S = 2.2; // idle: one full brief->split->lanes->merge->result cycle
 const PERIOD_SELECTED_S = 1.2; // selected: faster cycle
-const FLASH_DURATION_S = 0.35; // RESULT node arrival flash, decaying
 
 // Horizontal layout, as a fraction of canvas width.
 const X_BRIEF = 0.04;
@@ -31,10 +42,10 @@ const X_SPLIT = 0.28;
 const X_MERGE = 0.72;
 const X_RESULT = 0.96;
 
-const LANES: { key: Service; label: string; colorVar: string }[] = [
-  { key: "find", label: "FIND", colorVar: "--lane-find" },
-  { key: "research", label: "RESEARCH", colorVar: "--lane-research" },
-  { key: "create", label: "CREATE", colorVar: "--lane-create" },
+const LANES: { key: Service; label: string; colorVar: string; icon: LucideIcon }[] = [
+  { key: "find", label: "FIND", colorVar: "--lane-find", icon: Crosshair },
+  { key: "research", label: "RESEARCH", colorVar: "--lane-research", icon: FileSearch },
+  { key: "create", label: "CREATE", colorVar: "--lane-create", icon: PenTool },
 ];
 const TRUNK_COLOR_LANE_INDEX = 1; // research — the trunk packet's colour
 
@@ -72,18 +83,34 @@ function sampleAt(segs: Seg[], s: number): Point {
   return segs[segs.length - 1].sample(segs[segs.length - 1].len);
 }
 
+type IconPos = { x: number; y: number };
+
 /**
  * Decorative "router" above EngineSetup's form: a single beam leaves
  * YOUR BRIEF, splits into three simultaneous beams (one per service lane),
  * then merges back into one beam that arrives at RESULT (flashing on
  * arrival). Picking a service keeps all three lanes firing in sync but
- * brightens the chosen one and dims the other two. Client canvas for the
- * same reason as DotRadar/DotWave: the beams need per-frame drawing.
- * Purely decorative (aria-hidden).
+ * brightens the chosen one and dims the other two. The canvas draws only
+ * the path and packets; the 5 nodes (brief, 3 lanes, result) are a DOM
+ * icon overlay (lucide-react) positioned at the computed coordinates, lit
+ * directly via refs from the canvas's own rAF loop so lighting never
+ * triggers a React re-render. Client canvas for the same reason as
+ * DotRadar/DotWave: the beams need per-frame drawing. Purely decorative
+ * (aria-hidden on the canvas).
  */
 export default function ServiceTraceBand({ selected }: { selected?: Service }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const retargetRef = useRef<(s: Service | undefined) => void>(() => {});
+  const briefFrameRef = useRef<HTMLDivElement | null>(null);
+  const laneFrameRefs = useRef<(HTMLDivElement | null)[]>([null, null, null]);
+  const resultFrameRef = useRef<HTMLDivElement | null>(null);
+
+  const [briefPos, setBriefPos] = useState<IconPos | null>(null);
+  const [lanePos, setLanePos] = useState<IconPos[]>([]);
+  const [resultPos, setResultPos] = useState<IconPos | null>(null);
+  const [briefColor, setBriefColor] = useState("#1D7FB8");
+  const [laneColors, setLaneColors] = useState<string[]>(["#0E8F57", "#1D7FB8", "#6B4FC8"]);
+  const [resultColor, setResultColor] = useState("#f2a33a");
 
   // EngineSetup owns the selected-radio state; this effect just forwards
   // prop changes into the drawing closure below via a ref, so the canvas
@@ -93,7 +120,7 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
   }, [selected]);
 
   useEffect(() => {
-    const cv = ref.current;
+    const cv = canvasRef.current;
     if (!cv) return;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
@@ -114,6 +141,8 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
       color: "#9a5b0b",
       brightness: BRIGHTNESS_IDLE,
       brightnessTarget: BRIGHTNESS_IDLE,
+      iconGlow: ICON_IDLE_OPACITY,
+      iconGlowTarget: ICON_IDLE_OPACITY,
       midSegs: [] as Seg[],
       midLen: 0,
       laneNodeX: 0,
@@ -134,6 +163,9 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
       LANES.forEach((lane, i) => {
         laneState[i].color = readVar(lane.colorVar, laneState[i].color);
       });
+      setBriefColor(laneState[TRUNK_COLOR_LANE_INDEX].color);
+      setLaneColors(laneState.map((s) => s.color));
+      setResultColor(amberColor);
     };
 
     let briefX = 0;
@@ -151,8 +183,8 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
       resultX = w * X_RESULT;
 
       const laneH = h / 3;
-      briefTrunk = hSeg(briefX + NODE_SIZE / 2, splitX, centerY);
-      resultTrunk = hSeg(mergeX, resultX - RESULT_NODE_SIZE / 2, centerY);
+      briefTrunk = hSeg(briefX + FRAME_SIZE / 2, splitX, centerY);
+      resultTrunk = hSeg(mergeX, resultX - RESULT_FRAME_SIZE / 2, centerY);
 
       LANES.forEach((_, i) => {
         const state = laneState[i];
@@ -173,18 +205,10 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
       });
 
       maxMidLen = Math.max(...laneState.map((s) => s.midLen));
-    };
 
-    const drawNode = (x: number, y: number, size: number, color: string, alpha: number, glow: boolean) => {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
-      if (glow) {
-        ctx.shadowColor = color;
-        ctx.shadowBlur = GLOW_BLUR_NODE;
-      }
-      ctx.fillRect(x - size / 2, y - size / 2, size, size);
-      ctx.restore();
+      setBriefPos({ x: briefX, y: centerY });
+      setLanePos(laneState.map((s) => ({ x: s.laneNodeX, y: s.laneNodeY })));
+      setResultPos({ x: resultX, y: centerY });
     };
 
     const drawBand = (seg: Seg, color: string, alpha: number) => {
@@ -253,6 +277,12 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
       ctx.globalAlpha = 1;
     };
 
+    const applyIconGlow = (el: HTMLDivElement | null, color: string, glowAmt: number) => {
+      if (!el) return;
+      el.style.opacity = String(glowAmt);
+      el.style.boxShadow = glowAmt > ICON_IDLE_OPACITY + 0.03 ? `0 0 ${10 * glowAmt}px ${color}` : "none";
+    };
+
     const draw = () => {
       if (!w || !h || !briefTrunk || !resultTrunk) return;
       ctx.clearRect(0, 0, w, h);
@@ -261,13 +291,12 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
       drawBand(briefTrunk, trunkDotColor, overallBrightness);
       drawBand(resultTrunk, trunkDotColor, overallBrightness);
 
-      drawNode(briefX, centerY, NODE_SIZE, trunkDotColor, 0.95, true);
       ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
       ctx.globalAlpha = 0.9;
       ctx.fillStyle = labelColor;
-      ctx.fillText("YOUR BRIEF", briefX, centerY - NODE_SIZE - 8);
+      ctx.fillText("YOUR BRIEF", briefX, centerY - FRAME_SIZE / 2 - 10);
       ctx.textAlign = "left";
       ctx.globalAlpha = 1;
 
@@ -275,17 +304,26 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
         const state = laneState[i];
         const b = state.brightness;
         state.midSegs.forEach((seg) => drawBand(seg, state.color, LANE_DOT_ALPHA * b));
-        drawNode(state.laneNodeX, state.laneNodeY, NODE_SIZE, state.color, Math.max(b, 0.5), b > 0.9);
 
         ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
         ctx.textBaseline = "middle";
         ctx.fillStyle = labelColor;
         ctx.globalAlpha = Math.max(b, 0.5);
-        ctx.fillText(lane.label, state.laneNodeX + NODE_SIZE / 2 + 6, state.laneNodeY - NODE_SIZE);
+        ctx.fillText(lane.label, state.laneNodeX + FRAME_SIZE / 2 + 8, state.laneNodeY - FRAME_SIZE / 2 - 2);
         ctx.globalAlpha = 1;
       });
 
+      ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "right";
+      ctx.globalAlpha = Math.max(resultGlow, 0.5);
+      ctx.fillStyle = labelColor;
+      ctx.fillText("RESULT", resultX - RESULT_FRAME_SIZE / 2 - 8, centerY - RESULT_FRAME_SIZE / 2 - 2);
+      ctx.textAlign = "left";
+      ctx.globalAlpha = 1;
+
       let arrivalFlash = 0;
+      let briefFlash = 0;
 
       if (!reduced) {
         const period = selected ? PERIOD_SELECTED_S : PERIOD_IDLE_S;
@@ -314,32 +352,35 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
           drawCometOnSeg(resultTrunk, frac * trunkOutLen, trunkColor, trunkAlpha);
         }
 
-        // Flash decays over FLASH_DURATION_S right after each cycle's
-        // packet lands on RESULT (at the period boundary); handle the
-        // wrap-around back to phase ~0 explicitly.
+        // RESULT flash decays over GLOW_FADE_S right after each cycle's
+        // packet lands (at the period boundary); handle the wrap-around
+        // back to phase ~0 explicitly.
         let timeSinceArrival = phase - period;
         if (timeSinceArrival < 0) timeSinceArrival += period;
-        if (timeSinceArrival < FLASH_DURATION_S) {
-          arrivalFlash = (1 - timeSinceArrival / FLASH_DURATION_S) * overallBrightness;
+        if (timeSinceArrival < GLOW_FADE_S) {
+          arrivalFlash = (1 - timeSinceArrival / GLOW_FADE_S) * overallBrightness;
+        }
+
+        // BRIEF pulses once per cycle, right as a new packet departs
+        // (phase resets to ~0 at that exact moment).
+        if (phase < GLOW_FADE_S) {
+          briefFlash = 1 - phase / GLOW_FADE_S;
         }
       }
 
-      drawNode(
-        resultX,
-        centerY,
-        RESULT_NODE_SIZE,
-        amberColor,
-        Math.min(resultGlow + arrivalFlash, 1),
-        true
-      );
-      ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
-      ctx.textBaseline = "middle";
-      ctx.textAlign = "right";
-      ctx.globalAlpha = Math.max(resultGlow, 0.5);
-      ctx.fillStyle = labelColor;
-      ctx.fillText("RESULT", resultX - RESULT_NODE_SIZE / 2 - 8, centerY - RESULT_NODE_SIZE);
-      ctx.textAlign = "left";
-      ctx.globalAlpha = 1;
+      // icon-frame lighting, applied directly via refs — no React re-render
+      const briefGlow = reduced
+        ? 1
+        : ICON_IDLE_OPACITY + (1 - ICON_IDLE_OPACITY) * briefFlash;
+      applyIconGlow(briefFrameRef.current, laneState[TRUNK_COLOR_LANE_INDEX].color, briefGlow);
+
+      laneState.forEach((state, i) => {
+        const glow = reduced ? 1 : state.iconGlow;
+        applyIconGlow(laneFrameRefs.current[i], state.color, glow);
+      });
+
+      const resultGlowAmt = reduced ? 1 : Math.min(resultGlow + arrivalFlash, 1);
+      applyIconGlow(resultFrameRef.current, amberColor, resultGlowAmt);
     };
 
     const applySelection = (sel: Service | undefined) => {
@@ -347,16 +388,20 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
         const state = laneState[i];
         if (sel === lane.key) {
           state.brightnessTarget = BRIGHTNESS_SELECTED;
+          state.iconGlowTarget = 1;
         } else if (sel) {
           state.brightnessTarget = BRIGHTNESS_OTHER;
+          state.iconGlowTarget = ICON_IDLE_OPACITY;
         } else {
           state.brightnessTarget = BRIGHTNESS_IDLE;
+          state.iconGlowTarget = ICON_IDLE_OPACITY;
         }
       });
       resultGlowTarget = sel ? RESULT_SELECTED : RESULT_BASE;
       if (reduced) {
         laneState.forEach((s) => {
           s.brightness = s.brightnessTarget;
+          s.iconGlow = s.iconGlowTarget;
         });
         resultGlow = resultGlowTarget;
         draw();
@@ -383,6 +428,7 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
       const ease = Math.min(1, dt / EASE_S);
       laneState.forEach((s) => {
         s.brightness += (s.brightnessTarget - s.brightness) * ease;
+        s.iconGlow += (s.iconGlowTarget - s.iconGlow) * ease;
       });
       resultGlow += (resultGlowTarget - resultGlow) * ease;
       draw();
@@ -405,6 +451,11 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(cv);
+
+    document.fonts?.ready?.then(() => {
+      layout();
+      draw();
+    });
 
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -436,11 +487,61 @@ export default function ServiceTraceBand({ selected }: { selected?: Service }) {
     };
   }, []);
 
+  const frameStyle = (pos: IconPos, color: string, size: number = FRAME_SIZE): CSSProperties => ({
+    left: pos.x,
+    top: pos.y,
+    width: size,
+    height: size,
+    transform: "translate(-50%, -50%)",
+    border: `1px solid color-mix(in srgb, ${color} 40%, transparent)`,
+    opacity: ICON_IDLE_OPACITY,
+  });
+
   return (
-    <canvas
-      ref={ref}
-      aria-hidden="true"
-      className="pointer-events-none block h-[150px] w-full md:h-[200px]"
-    />
+    <div className="relative">
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pointer-events-none block h-[150px] w-full md:h-[200px]"
+      />
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        {briefPos && (
+          <div
+            ref={briefFrameRef}
+            className="absolute flex items-center justify-center bg-paper-warm"
+            style={frameStyle(briefPos, briefColor)}
+          >
+            <MessageSquareText size={ICON_SIZE} strokeWidth={1.5} color={briefColor} />
+          </div>
+        )}
+        {LANES.map((lane, i) => {
+          const pos = lanePos[i];
+          if (!pos) return null;
+          const color = laneColors[i] ?? briefColor;
+          const Icon = lane.icon;
+          return (
+            <div
+              key={lane.key}
+              ref={(el) => {
+                laneFrameRefs.current[i] = el;
+              }}
+              className="absolute flex items-center justify-center bg-paper-warm"
+              style={frameStyle(pos, color)}
+            >
+              <Icon size={ICON_SIZE} strokeWidth={1.5} color={color} />
+            </div>
+          );
+        })}
+        {resultPos && (
+          <div
+            ref={resultFrameRef}
+            className="absolute flex items-center justify-center bg-paper-warm"
+            style={frameStyle(resultPos, resultColor, RESULT_FRAME_SIZE)}
+          >
+            <PackageCheck size={RESULT_ICON_SIZE} strokeWidth={1.5} color={resultColor} />
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

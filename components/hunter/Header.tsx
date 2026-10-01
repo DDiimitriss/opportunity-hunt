@@ -25,6 +25,10 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
     { label: "How it works", href: `${basePath}#process` },
     { label: "Who it's for", href: `${basePath}#environments` },
     { label: "Questions", href: `${basePath}#help` },
+    // Dev-only preview link — must never appear in a production build.
+    ...(process.env.NODE_ENV === "development"
+      ? [{ label: "Engine Room", href: "/engine-room" }]
+      : []),
   ];
 
   useEffect(() => {
