@@ -8,7 +8,7 @@ import DotRadar from "./DotRadar";
  */
 export default function Console({ brief }: { brief?: string }) {
   return (
-    <section data-hunter className="relative isolate bg-paper px-gut py-sec-sm text-text md:py-sec">
+    <section data-hunter className="relative isolate bg-paper px-gut pt-10 pb-sec-sm text-text md:pt-[60px] md:pb-sec">
       <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
         {/* text column */}
         <div>

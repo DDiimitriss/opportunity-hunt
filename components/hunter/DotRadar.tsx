@@ -2,16 +2,19 @@
 
 import { useEffect, useRef } from "react";
 
-const GRID = 40; // dots per side
+const CELL = 8; // px — fixed grid cell, matches DotWave's density-by-pixel approach
+const DOT_PX = 2; // base square dot size — leaves clear gaps within the 8px cell, like DotWave
+const SWEEP_DOT_PX = 3; // dots inside the sweep trail
+const BLIP_DOT_R = 2.6; // blip contact dot radius (still drawn as a circle, not a grid dot)
 const ROTATION_IDLE_S = 12; // one full sweep rotation, idle
 const ROTATION_ENGAGED_S = 6; // one full sweep rotation, engaged
-const ENERGY_EASE_S = 0.6; // ~600ms ease between idle and engaged
-const TRAIL = Math.PI / 2; // sweep trailing fade, ~90deg
-const PULSE_PERIOD_S = 3;
+const PULSE_PERIOD_IDLE_S = 6;
+const PULSE_PERIOD_ENGAGED_S = 3;
+const ENERGY_EASE_S = 0.6; // ~600ms ease between energy levels
+const SUBMIT_DELAY_MS = 1500; // burst-then-navigate delay after "Start engine" is pressed
+const TRAIL_IDLE = Math.PI / 3; // sweep trailing fade, idle: 60deg
+const TRAIL_ENGAGED = (100 * Math.PI) / 180; // sweep trailing fade, engaged: 100deg
 const PULSE_BAND = 0.018; // fraction of radius the pulse ring lights dots across
-const DOT_R = 1.0;
-const SWEEP_DOT_R = 1.5;
-const PULSE_DOT_R = 1.1;
 
 // Fixed, pseudo-random blip positions (normalized -1..1 within the circle,
 // kept away from dead centre and the very edge) and their labels.
@@ -39,13 +42,18 @@ function lerp(a: number, b: number, k: number) {
  * per-frame drawing. Purely decorative (aria-hidden), so it stays paused
  * whenever it isn't on screen.
  *
- * Idle vs engaged: "engaged" means the #brief textarea currently has text
- * (checked on every "input" and "focus"). An eased 0..1 "energy" value
- * (reached over ~600ms, no sudden jumps) interpolates the sweep's rotation
- * speed and scales the sweep's alpha, the sonar pulse and the blips'
- * green/label state — idle is the same radar, just quieter, never off.
- * Under prefers-reduced-motion there's no animation loop: energy snaps
- * straight to 0 (dim) or 1 (blips lit) and one static frame is redrawn.
+ * Engagement is a three-level "energy" target, eased smoothly (~600ms,
+ * no sudden jumps) rather than snapped: idle 0, the #brief textarea
+ * holding text 0.35 (a quiet warm-up — checked on every "input" and
+ * "focus"), and pressing "Start engine" 1 (full energy, with an
+ * immediate pulse "ping" as instant feedback). Energy interpolates the
+ * sweep's rotation speed (12s idle -> 6s engaged) and the sonar pulse's
+ * period (6s idle -> 3s engaged). On submit the native navigation is
+ * deferred ~1.5s so the burst is visible before the page leaves (skipped
+ * entirely under prefers-reduced-motion, which submits immediately and
+ * has no animation loop at all — one static frame per energy level).
+ * Returning to this page with a brief already carried over in the URL
+ * starts at energy 1, not 0, since the engine already received it.
  */
 export default function DotRadar() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -60,11 +68,12 @@ export default function DotRadar() {
     let h = 0;
     let t = 0;
     let angle = -Math.PI / 2;
-    let energy = 0; // 0 = idle, 1 = engaged; eased toward `engaged` each frame
+    let energy = 0; // 0 idle / 0.35 typing / 1 submitted; eased toward `energyTarget` each frame
+    let energyTarget = 0;
     let last = 0;
     let raf = 0;
     let visible = true;
-    let engaged = false;
+    let submitting = false; // true once "Start engine" is pressed, until navigation fires
     let dotColor = "rgba(26,31,34,0.55)"; // overwritten by readTheme() before first draw
     let ruleColor = "rgba(26,31,34,0.14)";
     let sweepColor = "#1D8FC9";
@@ -101,92 +110,97 @@ export default function DotRadar() {
       const cy = h / 2;
       const R = Math.min(w, h) / 2 - 6;
       const sweepAngle = angle;
-      const pulseRadius = reduced ? -1 : R * ((t % PULSE_PERIOD_S) / PULSE_PERIOD_S);
-      const pulseAlpha = reduced ? 0 : Math.max(0, 1 - (t % PULSE_PERIOD_S) / PULSE_PERIOD_S) * energy;
+      const trail = lerp(TRAIL_IDLE, TRAIL_ENGAGED, energy);
+      // Idle keeps a slow pulse (6s) rather than going silent; engaged
+      // quickens it to 3s. Period eases with `energy` like rotation does.
+      const pulsePeriod = lerp(PULSE_PERIOD_IDLE_S, PULSE_PERIOD_ENGAGED_S, energy);
+      const pulseRadius = reduced ? -1 : R * ((t % pulsePeriod) / pulsePeriod);
+      const pulseEnvelope = reduced ? 0 : Math.max(0, 1 - (t % pulsePeriod) / pulsePeriod);
+      // Pulse ring rides in --radar-sweep, never a dark/--rule ring: capped
+      // low at idle (0.35) and brighter engaged (0.7).
+      const pulseAlpha = pulseEnvelope * lerp(0.35, 0.7, energy);
 
-      // range rings
+      // range rings + crosshair, drawn twice for double the visual weight
+      // of a single --rule stroke
       ctx.strokeStyle = ruleColor;
       ctx.lineWidth = 1;
-      for (let i = 1; i <= 3; i++) {
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 1; i <= 3; i++) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, (R * i) / 3, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.beginPath();
-        ctx.arc(cx, cy, (R * i) / 3, 0, Math.PI * 2);
+        ctx.moveTo(cx - R, cy);
+        ctx.lineTo(cx + R, cy);
+        ctx.moveTo(cx, cy - R);
+        ctx.lineTo(cx, cy + R);
         ctx.stroke();
       }
 
-      // crosshair
-      ctx.beginPath();
-      ctx.moveTo(cx - R, cy);
-      ctx.lineTo(cx + R, cy);
-      ctx.moveTo(cx, cy - R);
-      ctx.lineTo(cx, cy + R);
-      ctx.stroke();
-
-      // dot grid: sweep-brighten (ice blue, fading trail, idle-halved) and
-      // pulse-brighten (a ring of these same dots lighting as it expands)
-      const cell = (R * 2) / GRID;
-      for (let gx = 0; gx <= GRID; gx++) {
-        for (let gy = 0; gy <= GRID; gy++) {
-          const px = cx - R + gx * cell;
-          const py = cy - R + gy * cell;
-          const dx = px - cx;
+      // dot grid: a fixed-pixel cell (matching DotWave's density-by-pixel
+      // approach, not a fixed count) so density stays constant at any
+      // canvas size. Square dots via fillRect, same as DotWave. Base dots
+      // dim to half alpha at idle; sweep dots brighten in --radar-sweep
+      // across a trailing wedge that both narrows (60deg) and quiets
+      // (x0.45) at idle, widening to 100deg at full alpha once engaged.
+      const cols = Math.ceil(w / CELL);
+      const rows = Math.ceil(h / CELL);
+      for (let gx = 0; gx <= cols; gx++) {
+        const px = gx * CELL;
+        const dx = px - cx;
+        for (let gy = 0; gy <= rows; gy++) {
+          const py = gy * CELL;
           const dy = py - cy;
           const dist = Math.hypot(dx, dy);
           if (dist > R) continue;
 
           let color = dotColor;
-          let alpha = 1;
-          let radius = DOT_R;
+          let alpha = lerp(0.5, 1, energy); // base dots: dimmer idle, full engaged
+          let size = DOT_PX;
 
           if (!reduced) {
             const ang = Math.atan2(dy, dx);
             const sweepFade = angleDiff(sweepAngle, ang);
-            if (sweepFade < TRAIL) {
+            if (sweepFade < trail) {
               color = sweepColor;
-              const baseAlpha = 0.4 + (1 - sweepFade / TRAIL) * 0.6;
-              alpha = baseAlpha * lerp(0.75, 1, energy); // idle: quieter, not silent
-              radius = SWEEP_DOT_R;
+              const trailAlpha = 0.4 + (1 - sweepFade / trail) * 0.6;
+              alpha = trailAlpha * lerp(0.45, 1, energy); // idle: quieter, not silent
+              size = SWEEP_DOT_PX;
             } else if (Math.abs(dist - pulseRadius) < R * PULSE_BAND && pulseAlpha > 0) {
-              color = ruleColor;
-              alpha = pulseAlpha; // already energy-scaled above; 0 when idle
-              radius = PULSE_DOT_R;
+              color = sweepColor;
+              alpha = pulseAlpha;
+              size = DOT_PX;
             }
           }
 
           ctx.globalAlpha = alpha;
           ctx.fillStyle = color;
-          ctx.beginPath();
-          ctx.arc(px, py, radius, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillRect(px - size / 2, py - size / 2, size, size);
         }
       }
       ctx.globalAlpha = 1;
 
-      // blips: always drawn as a dim dot; the green lit state (dot, ping
-      // ring, label) is layered on top at `energy` opacity, so idle fades
-      // smoothly to plain dim dots with no green and no labels.
+      // blips: a solid --radar-blip contact dot shows at rest (idle and
+      // engaged both); the ping ring and label are layered on top only
+      // once engaged and the sweep is passing over it.
       ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textBaseline = "middle";
       for (const b of BLIPS) {
         const bx = cx + b.x * R;
         const by = cy + b.y * R;
         const ang = Math.atan2(by - cy, bx - cx);
-        const passFrac = reduced ? 0 : angleDiff(sweepAngle, ang) / TRAIL;
+        const passFrac = reduced ? 0 : angleDiff(sweepAngle, ang) / trail;
         const passing = reduced || passFrac < 0.5;
 
-        ctx.globalAlpha = 0.7;
-        ctx.fillStyle = dotColor;
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = blipColor;
         ctx.beginPath();
-        ctx.arc(bx, by, 1.6, 0, Math.PI * 2);
+        ctx.arc(bx, by, BLIP_DOT_R, 0, Math.PI * 2);
         ctx.fill();
 
         const litAlpha = passing ? energy : 0;
         if (litAlpha > 0.01) {
-          ctx.globalAlpha = litAlpha;
-          ctx.fillStyle = blipColor;
-          ctx.beginPath();
-          ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-
           if (!reduced) {
             const ringT = Math.min(passFrac / 0.5, 1);
             ctx.globalAlpha = Math.max(0, 1 - ringT) * energy;
@@ -209,9 +223,8 @@ export default function DotRadar() {
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       t += dt;
-      const target = engaged ? 1 : 0;
       const ease = Math.min(1, dt / ENERGY_EASE_S);
-      energy += (target - energy) * ease;
+      energy += (energyTarget - energy) * ease;
       const period = lerp(ROTATION_IDLE_S, ROTATION_ENGAGED_S, energy);
       angle += dt * ((Math.PI * 2) / period);
       draw();
@@ -229,16 +242,45 @@ export default function DotRadar() {
     };
 
     const textarea = document.getElementById("brief") as HTMLTextAreaElement | null;
+
     const checkEngaged = () => {
-      engaged = !!(textarea && textarea.value.trim().length > 0);
+      if (submitting) return; // held at full energy until the page navigates away
+      const hasText = !!(textarea && textarea.value.trim().length > 0);
+      energyTarget = hasText ? 0.35 : 0;
       if (reduced) {
-        energy = engaged ? 1 : 0;
+        energy = energyTarget;
         draw();
       }
     };
-    checkEngaged();
+
+    // Returning to this page with a brief already carried over in the URL
+    // (?brief=... after a submit) starts fully engaged, not at the quiet
+    // typing level — the engine already has it.
+    const hasTextAtMount = !!(textarea && textarea.value.trim().length > 0);
+    energy = hasTextAtMount ? 1 : 0;
+    energyTarget = energy;
+
     textarea?.addEventListener("input", checkEngaged);
     textarea?.addEventListener("focus", checkEngaged);
+
+    const form = textarea?.form ?? null;
+    let submitTimeout = 0;
+    const handleSubmit = (e: Event) => {
+      if (submitting) return;
+      e.preventDefault();
+      submitting = true;
+      energyTarget = 1;
+      t = 0; // fire the sonar pulse immediately as a "ping" for the press
+      if (reduced) {
+        energy = 1;
+        draw();
+        form?.submit(); // native submit — does not re-fire this listener
+      } else {
+        startLoop(); // make sure the burst is visible even if somehow paused
+        submitTimeout = window.setTimeout(() => form?.submit(), SUBMIT_DELAY_MS);
+      }
+    };
+    form?.addEventListener("submit", handleSubmit);
 
     readTheme();
     resize();
@@ -274,6 +316,8 @@ export default function DotRadar() {
     return () => {
       textarea?.removeEventListener("input", checkEngaged);
       textarea?.removeEventListener("focus", checkEngaged);
+      form?.removeEventListener("submit", handleSubmit);
+      if (submitTimeout) window.clearTimeout(submitTimeout);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       themeObserver.disconnect();
