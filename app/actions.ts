@@ -15,6 +15,16 @@ const SERVICE_LABEL: Record<"find" | "research" | "create", string> = {
   create: "Create",
 };
 
+const SHARPEN_FIELDS = [
+  { name: "what", label: "What" },
+  { name: "who", label: "Who" },
+  { name: "where", label: "Where" },
+  { name: "terms", label: "Terms" },
+  { name: "musthave", label: "Must have" },
+  { name: "exclude", label: "Exclude" },
+  { name: "tried", label: "Already tried" },
+] as const;
+
 /** FormData has no empty slot — a missing field reads back as null, and an
  * untouched optional field can read back as "". Either way, the optional
  * schema fields (message/service/brief) need `undefined`, not null/"". */
@@ -39,6 +49,13 @@ export async function submitContact(
     website: honeypot ?? "",
     service: optionalField(formData.get("service")),
     brief: optionalField(formData.get("brief")),
+    what: optionalField(formData.get("what")),
+    who: optionalField(formData.get("who")),
+    where: optionalField(formData.get("where")),
+    terms: optionalField(formData.get("terms")),
+    musthave: optionalField(formData.get("musthave")),
+    exclude: optionalField(formData.get("exclude")),
+    tried: optionalField(formData.get("tried")),
   });
 
   if (!parsed.success) {
@@ -74,12 +91,17 @@ export async function submitContact(
 
   const resend = new Resend(apiKey);
 
+  const sharpenLines = SHARPEN_FIELDS.filter((f) => parsed.data[f.name]).map(
+    (f) => `${f.label}: ${parsed.data[f.name]}`
+  );
+
   const bodyLines = [
     ...(service ? [`Service: ${SERVICE_LABEL[service]}`] : []),
     `Name: ${name}`,
     `Email: ${email}`,
     "",
     brief ? `Brief:\n${brief}` : `Message:\n${message}`,
+    ...(sharpenLines.length ? ["", ...sharpenLines] : []),
   ];
 
   try {

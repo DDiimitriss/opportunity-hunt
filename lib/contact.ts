@@ -12,6 +12,14 @@ export const contactSchema = z
     // requested, and the brief text used in place of `message` there.
     service: z.enum(["find", "research", "create"]).optional(),
     brief: z.string().trim().min(10).max(2000).optional(),
+    // "Sharpen your brief" — optional, one-line answers to the 7 prompts.
+    what: z.string().trim().max(300).optional(),
+    who: z.string().trim().max(300).optional(),
+    where: z.string().trim().max(300).optional(),
+    terms: z.string().trim().max(300).optional(),
+    musthave: z.string().trim().max(300).optional(),
+    exclude: z.string().trim().max(300).optional(),
+    tried: z.string().trim().max(300).optional(),
   })
   .refine((data) => !!data.message || !!data.brief, {
     message: "Message is required.",

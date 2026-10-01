@@ -20,6 +20,10 @@
   --radar-sweep: #1d8fc9;
   --radar-blip: #12a866;
   --radar-dot: rgba(26, 31, 34, 0.7);
+  --router-dot-alpha: 0.45;
+  --lane-find: #0e8f57;
+  --lane-research: #1d7fb8;
+  --lane-create: #6b4fc8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -36,6 +40,10 @@
     --radar-sweep: #6cc8f0;
     --radar-blip: #3dd68c;
     --radar-dot: rgba(236, 234, 229, 0.85);
+    --router-dot-alpha: 0.5;
+    --lane-find: #3dd68c;
+    --lane-research: #6cc8f0;
+    --lane-create: #b79cf2;
   }
 }
 
@@ -51,6 +59,10 @@
   --radar-sweep: #6cc8f0;
   --radar-blip: #3dd68c;
   --radar-dot: rgba(236, 234, 229, 0.85);
+  --router-dot-alpha: 0.5;
+  --lane-find: #3dd68c;
+  --lane-research: #6cc8f0;
+  --lane-create: #b79cf2;
 }
 
 :root[data-theme="day"] {
@@ -65,6 +77,10 @@
   --radar-sweep: #1d8fc9;
   --radar-blip: #12a866;
   --radar-dot: rgba(26, 31, 34, 0.7);
+  --router-dot-alpha: 0.45;
+  --lane-find: #0e8f57;
+  --lane-research: #1d7fb8;
+  --lane-create: #6b4fc8;
 }
 
 html,

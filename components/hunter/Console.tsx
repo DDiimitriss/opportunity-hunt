@@ -37,10 +37,15 @@ export default function Console({ brief }: { brief?: string }) {
               required
               maxLength={2000}
               rows={4}
+              autoComplete="off"
               defaultValue={brief}
               placeholder="e.g. Buyers of 20L rice bran oil for restaurants in Australia"
               className="w-full border border-rule bg-bone px-3 py-3 text-[15px] leading-[1.5] text-text placeholder:text-text-mute focus:border-accent focus:outline-none"
             />
+            <p className="text-[13px] leading-[1.5] text-text-mute">
+              Best results: say what, who, where, terms, must-haves, exclusions, and who you have
+              already contacted.
+            </p>
             <div className="max-w-[220px]">
               <BarButton type="submit" variant="amber">
                 Start engine
