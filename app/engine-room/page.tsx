@@ -6,7 +6,10 @@ import Footer from "@/components/hunter/Footer";
 import Console from "@/components/hunter/Console";
 import EngineStages from "@/components/hunter/EngineStages";
 import Rules from "@/components/hunter/Rules";
+import WhoItsFor from "@/components/hunter/WhoItsFor";
 import EngineSetup from "@/components/hunter/EngineSetup";
+import BehindIt from "@/components/hunter/BehindIt";
+import EngineFaq from "@/components/hunter/EngineFaq";
 
 export const metadata: Metadata = {
   title: "Engine Room · Opportunity Hunter",
@@ -34,7 +37,10 @@ export default async function EngineRoomPage({
         <Console brief={brief} />
         <EngineStages />
         <Rules />
+        <WhoItsFor />
         <EngineSetup brief={brief} />
+        <BehindIt />
+        <EngineFaq />
       </main>
       <Footer basePath="/" />
     </div>
