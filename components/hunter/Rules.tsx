@@ -1,3 +1,5 @@
+import { EngineGrid, EngineSectionTag } from "./EngineConstruction";
+
 const RULES = [
   {
     lead: "No invented proof.",
@@ -24,11 +26,10 @@ const RULES = [
 export default function Rules() {
   return (
     <section data-hunter className="relative isolate bg-paper px-gut py-sec-sm text-text md:py-sec">
-      <div className="mx-auto w-full max-w-[1600px]">
-        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-mute">
-          The rules
-        </span>
-        <h2 className="mt-3 max-w-[20ch] font-medium leading-[1.05] tracking-[-0.02em] text-[clamp(28px,3.4vw,44px)]">
+      <EngineGrid />
+      <div className="relative z-10 mx-auto w-full max-w-[1600px]">
+        <EngineSectionTag index="03" label="Rules" />
+        <h2 className="mt-5 max-w-[20ch] font-medium leading-[1.05] tracking-[-0.02em] text-[clamp(28px,3.4vw,44px)]">
           What the engine will not do.
         </h2>
 

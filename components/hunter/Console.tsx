@@ -1,5 +1,6 @@
 import { BarButton } from "./primitives";
 import DotRadar from "./DotRadar";
+import { EngineGrid, EngineSectionTag } from "./EngineConstruction";
 
 /**
  * H1 typewriter timing — looping. CSS-only, server-rendered: each
@@ -156,10 +157,13 @@ const H1_LINE2_CHARS = H1_CHARS.filter((_, i) => i >= Array.from(H1_LINE1).lengt
 export default function Console({ brief }: { brief?: string }) {
   return (
     <section data-hunter className="relative isolate bg-paper px-gut pt-10 pb-sec-sm text-text md:pt-[60px] md:pb-sec">
-      <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <EngineGrid />
+      <div className="relative z-10 mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
         {/* text column */}
         <div>
-          <div className="inline-flex border border-rule px-3 py-1.5">
+          <EngineSectionTag index="01" label="Console" />
+
+          <div className="mt-4 inline-flex border border-rule px-3 py-1.5">
             <span className="font-mono text-[10px] uppercase leading-[1.6] tracking-[0.08em] text-text-mute">
               Accepting briefs &middot; Reply within 24h &middot; Fake-source filter active
             </span>

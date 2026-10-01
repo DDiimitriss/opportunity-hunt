@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { submitContact, type ContactState } from "@/app/actions";
 import { BarButton } from "./primitives";
 import ServiceTraceBand from "./ServiceTraceBand";
+import { EngineGrid, EngineSectionTag } from "./EngineConstruction";
 
 const SHARPEN_FIELDS = [
   { name: "what", label: "1. What: product or service (spec, packaging, quantity)" },
@@ -92,11 +93,10 @@ export default function EngineSetup({ brief }: { brief?: string }) {
       data-hunter
       className="relative isolate scroll-mt-20 bg-paper px-gut pt-10 pb-sec-sm text-text md:pt-[60px] md:pb-sec"
     >
-      <div className="mx-auto w-full max-w-[1600px]">
-        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-mute">
-          Engine setup
-        </span>
-        <h2 className="mt-3 max-w-[20ch] font-medium leading-[1.05] tracking-[-0.02em] text-[clamp(28px,3.4vw,44px)]">
+      <EngineGrid />
+      <div className="relative z-10 mx-auto w-full max-w-[1600px]">
+        <EngineSectionTag index="05" label="Setup" />
+        <h2 className="mt-5 max-w-[20ch] font-medium leading-[1.05] tracking-[-0.02em] text-[clamp(28px,3.4vw,44px)]">
           Choose what the engine runs.
         </h2>
 
