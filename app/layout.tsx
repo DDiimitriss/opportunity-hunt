@@ -39,12 +39,14 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <head>
-        {/* Applies a saved Night/Day theme choice before first paint, so a
-            reload never flashes back to Auto. See components/hunter/ThemeToggle.tsx. */}
+        {/* Applies the theme before first paint, so there's no flash. A
+            saved Night/Day choice wins; otherwise Auto follows the
+            visitor's own clock (day 07:00-19:00, night otherwise), not
+            the OS setting. See components/hunter/ThemeToggle.tsx. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{var t=localStorage.getItem("oh-theme");if(t==="night"||t==="day"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}',
+              'try{var t=localStorage.getItem("oh-theme");if(t==="night"||t==="day"){document.documentElement.setAttribute("data-theme",t)}else{var h=new Date().getHours();document.documentElement.setAttribute("data-theme",(h>=7&&h<19)?"day":"night")}}catch(e){}',
           }}
         />
       </head>
