@@ -6,7 +6,7 @@ import DotRadar from "./DotRadar";
  * the brief form is a plain HTML GET form (no client JS needed for a GET
  * submit), and DotRadar carries its own 'use client' boundary.
  */
-export default function Console() {
+export default function Console({ brief }: { brief?: string }) {
   return (
     <section data-hunter className="relative isolate bg-paper px-gut py-sec-sm text-text md:py-sec">
       <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
@@ -27,7 +27,7 @@ export default function Console() {
             what it found &mdash; and what it could not establish.
           </p>
 
-          <form method="get" action="/#contact" className="mt-8 flex flex-col gap-3">
+          <form method="get" action="#setup" className="mt-8 flex flex-col gap-3">
             <label htmlFor="brief" className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-mute">
               Your brief
             </label>
@@ -37,6 +37,7 @@ export default function Console() {
               required
               maxLength={2000}
               rows={4}
+              defaultValue={brief}
               placeholder="e.g. Buyers of 20L rice bran oil for restaurants in Australia"
               className="w-full border border-rule bg-bone px-3 py-3 text-[15px] leading-[1.5] text-text placeholder:text-text-mute focus:border-accent focus:outline-none"
             />

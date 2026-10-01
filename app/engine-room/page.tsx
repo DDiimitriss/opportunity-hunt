@@ -4,6 +4,9 @@ import { archivo, jetbrains } from "@/lib/hunter-fonts";
 import Header from "@/components/hunter/Header";
 import Footer from "@/components/hunter/Footer";
 import Console from "@/components/hunter/Console";
+import EngineStages from "@/components/hunter/EngineStages";
+import Rules from "@/components/hunter/Rules";
+import EngineSetup from "@/components/hunter/EngineSetup";
 
 export const metadata: Metadata = {
   title: "Engine Room · Opportunity Hunter",
@@ -22,16 +25,16 @@ export default async function EngineRoomPage({
   const sp = await searchParams;
   const raw = Array.isArray(sp.brief) ? sp.brief[0] : sp.brief;
   const parsed = briefParamSchema.safeParse(raw);
-  // Reserved for later use (e.g. pre-filling a brief carried over from
-  // this page's own form). Not rendered yet.
   const brief = parsed.success ? parsed.data : undefined;
-  void brief;
 
   return (
     <div className={`${archivo.variable} ${jetbrains.variable} bg-paper font-display`}>
       <Header basePath="/" />
       <main>
-        <Console />
+        <Console brief={brief} />
+        <EngineStages />
+        <Rules />
+        <EngineSetup brief={brief} />
       </main>
       <Footer basePath="/" />
     </div>

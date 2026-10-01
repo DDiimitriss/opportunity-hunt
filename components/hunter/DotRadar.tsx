@@ -2,13 +2,16 @@
 
 import { useEffect, useRef } from "react";
 
-const ICE_BLUE = "#6CC8F0";
-const GREEN = "#3DD68C";
-const GRID = 22; // dots per side
-const ROTATION_S = 6; // one full sweep rotation
+const GRID = 40; // dots per side
+const ROTATION_IDLE_S = 12; // one full sweep rotation, idle
+const ROTATION_ENGAGED_S = 6; // one full sweep rotation, engaged
+const ENERGY_EASE_S = 0.6; // ~600ms ease between idle and engaged
 const TRAIL = Math.PI / 2; // sweep trailing fade, ~90deg
 const PULSE_PERIOD_S = 3;
 const PULSE_BAND = 0.018; // fraction of radius the pulse ring lights dots across
+const DOT_R = 1.0;
+const SWEEP_DOT_R = 1.5;
+const PULSE_DOT_R = 1.1;
 
 // Fixed, pseudo-random blip positions (normalized -1..1 within the circle,
 // kept away from dead centre and the very edge) and their labels.
@@ -26,12 +29,23 @@ function angleDiff(a: number, b: number) {
   return d;
 }
 
+function lerp(a: number, b: number, k: number) {
+  return a + (b - a) * k;
+}
+
 /**
  * Decorative dot-matrix radar for the Engine Room console. Client canvas —
  * justified the same way as DotWave.tsx: the sweep/pulse/blip effects need
  * per-frame drawing. Purely decorative (aria-hidden), so it stays paused
- * whenever it isn't on screen and reduces to one static, already-lit frame
- * under prefers-reduced-motion.
+ * whenever it isn't on screen.
+ *
+ * Idle vs engaged: "engaged" means the #brief textarea currently has text
+ * (checked on every "input" and "focus"). An eased 0..1 "energy" value
+ * (reached over ~600ms, no sudden jumps) interpolates the sweep's rotation
+ * speed and scales the sweep's alpha, the sonar pulse and the blips'
+ * green/label state — idle is the same radar, just quieter, never off.
+ * Under prefers-reduced-motion there's no animation loop: energy snaps
+ * straight to 0 (dim) or 1 (blips lit) and one static frame is redrawn.
  */
 export default function DotRadar() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -45,11 +59,16 @@ export default function DotRadar() {
     let w = 0;
     let h = 0;
     let t = 0;
+    let angle = -Math.PI / 2;
+    let energy = 0; // 0 = idle, 1 = engaged; eased toward `engaged` each frame
     let last = 0;
     let raf = 0;
     let visible = true;
-    let dotColor = "rgba(26,31,34,0.35)"; // overwritten by readTheme() before first draw
+    let engaged = false;
+    let dotColor = "rgba(26,31,34,0.55)"; // overwritten by readTheme() before first draw
     let ruleColor = "rgba(26,31,34,0.14)";
+    let sweepColor = "#1D8FC9";
+    let blipColor = "#12A866";
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -58,8 +77,10 @@ export default function DotRadar() {
       return v || fallback;
     };
     const readTheme = () => {
-      dotColor = readVar("--dot", dotColor);
+      dotColor = readVar("--radar-dot", dotColor);
       ruleColor = readVar("--rule", ruleColor);
+      sweepColor = readVar("--radar-sweep", sweepColor);
+      blipColor = readVar("--radar-blip", blipColor);
     };
 
     const resize = () => {
@@ -79,9 +100,9 @@ export default function DotRadar() {
       const cx = w / 2;
       const cy = h / 2;
       const R = Math.min(w, h) / 2 - 6;
-      const sweepAngle = -Math.PI / 2 + t * ((Math.PI * 2) / ROTATION_S);
+      const sweepAngle = angle;
       const pulseRadius = reduced ? -1 : R * ((t % PULSE_PERIOD_S) / PULSE_PERIOD_S);
-      const pulseAlpha = reduced ? 0 : Math.max(0, 1 - (t % PULSE_PERIOD_S) / PULSE_PERIOD_S);
+      const pulseAlpha = reduced ? 0 : Math.max(0, 1 - (t % PULSE_PERIOD_S) / PULSE_PERIOD_S) * energy;
 
       // range rings
       ctx.strokeStyle = ruleColor;
@@ -100,7 +121,7 @@ export default function DotRadar() {
       ctx.lineTo(cx, cy + R);
       ctx.stroke();
 
-      // dot grid: sweep-brighten (ice blue, fading trail) and
+      // dot grid: sweep-brighten (ice blue, fading trail, idle-halved) and
       // pulse-brighten (a ring of these same dots lighting as it expands)
       const cell = (R * 2) / GRID;
       for (let gx = 0; gx <= GRID; gx++) {
@@ -114,19 +135,20 @@ export default function DotRadar() {
 
           let color = dotColor;
           let alpha = 1;
-          let radius = 1.1;
+          let radius = DOT_R;
 
           if (!reduced) {
             const ang = Math.atan2(dy, dx);
             const sweepFade = angleDiff(sweepAngle, ang);
             if (sweepFade < TRAIL) {
-              color = ICE_BLUE;
-              alpha = 0.25 + (1 - sweepFade / TRAIL) * 0.75;
-              radius = 1.6;
+              color = sweepColor;
+              const baseAlpha = 0.4 + (1 - sweepFade / TRAIL) * 0.6;
+              alpha = baseAlpha * lerp(0.75, 1, energy); // idle: quieter, not silent
+              radius = SWEEP_DOT_R;
             } else if (Math.abs(dist - pulseRadius) < R * PULSE_BAND && pulseAlpha > 0) {
               color = ruleColor;
-              alpha = pulseAlpha;
-              radius = 1.5;
+              alpha = pulseAlpha; // already energy-scaled above; 0 when idle
+              radius = PULSE_DOT_R;
             }
           }
 
@@ -139,42 +161,45 @@ export default function DotRadar() {
       }
       ctx.globalAlpha = 1;
 
-      // blips
-      ctx.font = "9px ui-monospace, SFMono-Regular, Menlo, monospace";
+      // blips: always drawn as a dim dot; the green lit state (dot, ping
+      // ring, label) is layered on top at `energy` opacity, so idle fades
+      // smoothly to plain dim dots with no green and no labels.
+      ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textBaseline = "middle";
       for (const b of BLIPS) {
         const bx = cx + b.x * R;
         const by = cy + b.y * R;
         const ang = Math.atan2(by - cy, bx - cx);
         const passFrac = reduced ? 0 : angleDiff(sweepAngle, ang) / TRAIL;
-        const lit = reduced || passFrac < 0.5;
+        const passing = reduced || passFrac < 0.5;
 
-        if (lit) {
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = GREEN;
+        ctx.globalAlpha = 0.7;
+        ctx.fillStyle = dotColor;
+        ctx.beginPath();
+        ctx.arc(bx, by, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        const litAlpha = passing ? energy : 0;
+        if (litAlpha > 0.01) {
+          ctx.globalAlpha = litAlpha;
+          ctx.fillStyle = blipColor;
           ctx.beginPath();
-          ctx.arc(bx, by, 2.6, 0, Math.PI * 2);
+          ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
           ctx.fill();
 
           if (!reduced) {
             const ringT = Math.min(passFrac / 0.5, 1);
-            ctx.globalAlpha = Math.max(0, 1 - ringT);
-            ctx.strokeStyle = GREEN;
+            ctx.globalAlpha = Math.max(0, 1 - ringT) * energy;
+            ctx.strokeStyle = blipColor;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.arc(bx, by, 3 + ringT * 12, 0, Math.PI * 2);
             ctx.stroke();
           }
 
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = GREEN;
+          ctx.globalAlpha = litAlpha;
+          ctx.fillStyle = blipColor;
           ctx.fillText(b.label, bx + 6, by);
-        } else {
-          ctx.globalAlpha = 0.7;
-          ctx.fillStyle = dotColor;
-          ctx.beginPath();
-          ctx.arc(bx, by, 1.6, 0, Math.PI * 2);
-          ctx.fill();
         }
       }
       ctx.globalAlpha = 1;
@@ -184,6 +209,11 @@ export default function DotRadar() {
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       t += dt;
+      const target = engaged ? 1 : 0;
+      const ease = Math.min(1, dt / ENERGY_EASE_S);
+      energy += (target - energy) * ease;
+      const period = lerp(ROTATION_IDLE_S, ROTATION_ENGAGED_S, energy);
+      angle += dt * ((Math.PI * 2) / period);
       draw();
       if (visible) raf = requestAnimationFrame(tick);
     };
@@ -197,6 +227,18 @@ export default function DotRadar() {
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
     };
+
+    const textarea = document.getElementById("brief") as HTMLTextAreaElement | null;
+    const checkEngaged = () => {
+      engaged = !!(textarea && textarea.value.trim().length > 0);
+      if (reduced) {
+        energy = engaged ? 1 : 0;
+        draw();
+      }
+    };
+    checkEngaged();
+    textarea?.addEventListener("input", checkEngaged);
+    textarea?.addEventListener("focus", checkEngaged);
 
     readTheme();
     resize();
@@ -230,6 +272,8 @@ export default function DotRadar() {
     colorSchemeQuery.addEventListener("change", onThemeChange);
 
     return () => {
+      textarea?.removeEventListener("input", checkEngaged);
+      textarea?.removeEventListener("focus", checkEngaged);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       themeObserver.disconnect();

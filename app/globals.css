@@ -17,6 +17,9 @@
   --rule: rgba(26, 31, 34, 0.14);
   --accent: #9a5b0b; /* darker amber so text passes contrast on light grey */
   --dot: rgba(26, 31, 34, 0.35);
+  --radar-sweep: #1d8fc9;
+  --radar-blip: #12a866;
+  --radar-dot: rgba(26, 31, 34, 0.7);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -30,6 +33,9 @@
     --rule: rgba(236, 234, 229, 0.16);
     --accent: #f2a33a;
     --dot: rgba(236, 234, 229, 0.55);
+    --radar-sweep: #6cc8f0;
+    --radar-blip: #3dd68c;
+    --radar-dot: rgba(236, 234, 229, 0.85);
   }
 }
 
@@ -42,6 +48,9 @@
   --rule: rgba(236, 234, 229, 0.16);
   --accent: #f2a33a;
   --dot: rgba(236, 234, 229, 0.55);
+  --radar-sweep: #6cc8f0;
+  --radar-blip: #3dd68c;
+  --radar-dot: rgba(236, 234, 229, 0.85);
 }
 
 :root[data-theme="day"] {
@@ -53,6 +62,9 @@
   --rule: rgba(26, 31, 34, 0.14);
   --accent: #9a5b0b;
   --dot: rgba(26, 31, 34, 0.35);
+  --radar-sweep: #1d8fc9;
+  --radar-blip: #12a866;
+  --radar-dot: rgba(26, 31, 34, 0.7);
 }
 
 html,

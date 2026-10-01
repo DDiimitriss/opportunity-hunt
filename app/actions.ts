@@ -9,6 +9,19 @@ export type ContactState = {
   formError?: string;
 };
 
+const SERVICE_LABEL: Record<"find" | "research" | "create", string> = {
+  find: "Find",
+  research: "Research",
+  create: "Create",
+};
+
+/** FormData has no empty slot — a missing field reads back as null, and an
+ * untouched optional field can read back as "". Either way, the optional
+ * schema fields (message/service/brief) need `undefined`, not null/"". */
+function optionalField(value: FormDataEntryValue | null): string | undefined {
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
 export async function submitContact(
   _prevState: ContactState,
   formData: FormData
@@ -22,8 +35,10 @@ export async function submitContact(
   const parsed = contactSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
-    message: formData.get("message"),
+    message: optionalField(formData.get("message")),
     website: honeypot ?? "",
+    service: optionalField(formData.get("service")),
+    brief: optionalField(formData.get("brief")),
   });
 
   if (!parsed.success) {
@@ -33,7 +48,7 @@ export async function submitContact(
     };
   }
 
-  const { name, email, message } = parsed.data;
+  const { name, email, message, service, brief } = parsed.data;
 
   const from = process.env.CONTACT_FROM_EMAIL;
   const to = process.env.CONTACT_TO_EMAIL;
@@ -59,13 +74,21 @@ export async function submitContact(
 
   const resend = new Resend(apiKey);
 
+  const bodyLines = [
+    ...(service ? [`Service: ${SERVICE_LABEL[service]}`] : []),
+    `Name: ${name}`,
+    `Email: ${email}`,
+    "",
+    brief ? `Brief:\n${brief}` : `Message:\n${message}`,
+  ];
+
   try {
     await resend.emails.send({
       from,
       to,
       replyTo: email,
       subject: `Opportunity Hunter enquiry — ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+      text: bodyLines.join("\n"),
     });
   } catch (err) {
     console.error("submitContact: Resend send failed", err);
