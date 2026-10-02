@@ -47,7 +47,7 @@ export default function EngineFaq() {
     <section
       id="faq"
       data-hunter
-      className="relative isolate bg-paper px-gut py-sec-sm text-text md:py-sec"
+      className="relative isolate bg-paper px-gut pt-10 pb-sec-sm text-text md:pt-[60px] md:pb-sec"
     >
       <EngineGrid />
       <div className="relative z-10 mx-auto w-full max-w-[1600px]">
