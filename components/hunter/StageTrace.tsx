@@ -1,304 +1,233 @@
-"use client";
+import type { CSSProperties } from "react";
+import { CornerBrackets } from "./EngineConstruction";
 
-import { useEffect, useRef, useState } from "react";
-import { FileText, ScanSearch, ShieldCheck, FileCheck2, type LucideIcon } from "lucide-react";
+type Orientation = "horizontal" | "vertical";
 
-const NODE_ICONS: LucideIcon[] = [FileText, ScanSearch, ShieldCheck, FileCheck2];
-const FRAME_SIZE = 46;
-const ICON_SIZE = 26;
+// Node positions along the main axis (edge to edge, 0..1) — BRIEF / SEARCH
+// / VERIFY / REPORT, matching the 4 equal-width stage boxes below.
+const NODE_X = [0.125, 0.375, 0.625, 0.875];
+const NODE_LABELS = ["BRIEF", "SEARCH", "VERIFY", "REPORT"];
 
-const CELL = 6; // px — pitch of dots along the path, matches ServiceTraceBand
-const DOT_PX = 2;
-const HEAD_PX = 5;
-const TAIL_COUNT = 12;
-const GLOW_BLUR = 10;
-const TRACE_ALPHA = 0.8;
-const TRAVEL_FULL_S = 4; // constant speed: full path width/height in 4s
-const PACKET_COUNT = 2; // evenly spaced, always on the path
-const GLOW_FADE_S = 0.6; // icon frame glow fade after a packet passes
-const ICON_IDLE_OPACITY = 0.6;
+const CYCLE_S = 6; // one full wave: enter -> fan -> verify (drop/survive) -> stack -> reset
 
-type Point = { x: number; y: number; tx: number; ty: number };
-type Seg = { len: number; sample: (s: number) => Point };
+type Waypoint = { t: number; x: number; y: number; opacity: number; colorVar: string };
 
-function lineSeg(x0: number, y0: number, x1: number, y1: number): Seg {
-  const dx = x1 - x0;
-  const dy = y1 - y0;
-  const len = Math.hypot(dx, dy);
-  const tx = len > 0 ? dx / len : 1;
-  const ty = len > 0 ? dy / len : 0;
-  return { len, sample: (s) => ({ x: x0 + tx * s, y: y0 + ty * s, tx, ty }) };
+function lerp(a: number, b: number, k: number) {
+  return a + (b - a) * k;
 }
 
-function mod(a: number, n: number) {
-  return ((a % n) + n) % n;
+// Converts a list of (time, x-fraction, y-fraction, opacity, colour) stops
+// into a CSS @keyframes block. `x` always means "along the main axis"
+// (BRIEF -> REPORT) and `y` "across the rows" — swapped onto left/top
+// depending on orientation, so the same waypoint data drives both the
+// horizontal (desktop) and vertical (mobile) bands.
+function buildKeyframes(name: string, waypoints: Waypoint[], orientation: Orientation) {
+  const stops = waypoints.map((wp) => {
+    const left = orientation === "horizontal" ? wp.x * 100 : wp.y * 100;
+    const top = orientation === "horizontal" ? wp.y * 100 : wp.x * 100;
+    return `${(wp.t * 100).toFixed(2)}% { left: ${left.toFixed(2)}%; top: ${top.toFixed(2)}%; opacity: ${wp.opacity}; background-color: var(${wp.colorVar}); }`;
+  });
+  return `@keyframes ${name} {\n  ${stops.join("\n  ")}\n}`;
+}
+
+// The "composed" frame reduced-motion freezes on: wherever that packet's
+// story ends up — mid-fall-and-fade for a dropped packet, stacked at
+// REPORT for a survivor — so the whole narrative reads in one static
+// frame instead of requiring motion to understand it.
+function staticState(waypoints: Waypoint[], orientation: Orientation) {
+  // Every waypoint list here is authored to end with a fade-to-zero pair
+  // (the "..., opacity 0" stop, then the same held to t=1.0) — so the
+  // third-from-last stop is consistently the last fully-visible, meaningful
+  // moment: stacked-and-green for a survivor, mid-fall-and-mute for a
+  // dropped packet, mid-journey for the entry packet. length-2 would land
+  // on the fade-to-zero stop itself (invisible) for every packet here.
+  const wp = waypoints[waypoints.length - 3];
+  const left = orientation === "horizontal" ? wp.x * 100 : wp.y * 100;
+  const top = orientation === "horizontal" ? wp.y * 100 : wp.x * 100;
+  return { left: `${left}%`, top: `${top}%`, opacity: wp.opacity, backgroundColor: `var(${wp.colorVar})` };
+}
+
+function buildTrace(orientation: Orientation, rows: number) {
+  // Both orientations render at once (one just CSS-hidden, not removed
+  // from the DOM), so their @keyframes must never share a name — the
+  // later-rendered <style> block would silently overwrite the earlier
+  // one's same-named rule for every element using it, site-wide.
+  const ns = orientation === "horizontal" ? "st-h" : "st-v";
+  const entryRow = Math.floor(rows / 2);
+  const rowY = Array.from({ length: rows }, (_, i) => (i + 0.5) / rows);
+  // Explicit, not formula-derived: for 5 rows drop the two outermost (0,
+  // 4), survive the three inner rows (1, 2, 3); for 3 rows (mobile) drop
+  // just one edge row (0), survive the other two. An earlier
+  // distance-from-edge formula here was inverted and dropped 4 of 5 rows
+  // instead of 2 — caught by inspecting rendered packet count, not by
+  // reading the code.
+  const dropRows = rows >= 5 ? [0, rows - 1] : [0];
+  const surviveRows = Array.from({ length: rows }, (_, i) => i).filter((i) => !dropRows.includes(i));
+
+  const [briefX, searchX, verifyX, reportX] = NODE_X;
+  const entryY = rowY[entryRow];
+
+  const packets: { name: string; waypoints: Waypoint[] }[] = [];
+
+  // the single entry packet: BRIEF -> SEARCH, one row only
+  packets.push({
+    name: `${ns}-entry`,
+    waypoints: [
+      { t: 0.0, x: briefX, y: entryY, opacity: 0, colorVar: "--radar-sweep" },
+      { t: 0.02, x: briefX + 0.02, y: entryY, opacity: 1, colorVar: "--radar-sweep" },
+      { t: 0.23, x: searchX - 0.02, y: entryY, opacity: 1, colorVar: "--radar-sweep" },
+      { t: 0.25, x: searchX, y: entryY, opacity: 0, colorVar: "--radar-sweep" },
+      { t: 1.0, x: searchX, y: entryY, opacity: 0, colorVar: "--radar-sweep" },
+    ],
+  });
+
+  // one fan packet per row: SEARCH -> VERIFY (fanning out), then either
+  // drop-and-fade (mute) or continue-and-survive (green) to REPORT, where
+  // survivors settle into a small stacked offset and hold before fading
+  // for the next cycle.
+  rowY.forEach((y, i) => {
+    const survives = surviveRows.includes(i);
+    const stackIndex = surviveRows.indexOf(i);
+    const stackOffset = (stackIndex - (surviveRows.length - 1) / 2) * (0.5 / rows);
+
+    const base: Waypoint[] = [
+      { t: 0.25, x: searchX, y: entryY, opacity: 0, colorVar: "--radar-sweep" },
+      { t: 0.27, x: searchX + 0.03, y: lerp(entryY, y, 0.15), opacity: 1, colorVar: "--radar-sweep" },
+      { t: 0.45, x: verifyX, y, opacity: 1, colorVar: "--radar-sweep" },
+    ];
+
+    const waypoints: Waypoint[] = survives
+      ? [
+          ...base,
+          { t: 0.47, x: verifyX + 0.015, y, opacity: 1, colorVar: "--lane-find" },
+          { t: 0.65, x: reportX, y, opacity: 1, colorVar: "--lane-find" },
+          { t: 0.85, x: reportX, y: y + stackOffset, opacity: 1, colorVar: "--lane-find" },
+          { t: 0.88, x: reportX, y: y + stackOffset, opacity: 0, colorVar: "--lane-find" },
+          { t: 1.0, x: reportX, y: y + stackOffset, opacity: 0, colorVar: "--lane-find" },
+        ]
+      : [
+          ...base,
+          { t: 0.47, x: verifyX + 0.02, y: Math.min(y + 0.05, 0.94), opacity: 0.8, colorVar: "--mute" },
+          { t: 0.58, x: verifyX + 0.08, y: Math.min(y + 0.18, 0.97), opacity: 0, colorVar: "--mute" },
+          { t: 1.0, x: verifyX + 0.08, y: Math.min(y + 0.18, 0.97), opacity: 0, colorVar: "--mute" },
+        ];
+
+    packets.push({ name: `${ns}-row${i}`, waypoints });
+  });
+
+  return { rowY, packets, entryRow };
 }
 
 /**
- * Decorative connector for EngineStages: a dot path running edge to edge
- * through 4 node positions (measured from the actual DOM position of each
- * stage's number so they sit exactly on it), with two glowing packets
- * looping continuously and each node's icon frame flashing as a packet
- * passes. The canvas draws only the path and packets; the 4 nodes are a
- * DOM icon overlay (lucide-react, not reused from the old Process
- * section) positioned at the measured coordinates, lit directly via refs
- * from the canvas's own rAF loop so lighting never triggers a React
- * re-render. Rendered twice by EngineStages via `orientation` — horizontal
- * above the stage boxes on desktop, vertical to their left on mobile — so
- * it stays a small client child and EngineStages itself stays a Server
- * Component. Client canvas for the same reason as the other dot effects:
- * per-frame drawing. Purely decorative (aria-hidden on the canvas).
+ * "Inside the engine" connector — a server-rendered, CSS-only dot band
+ * telling the actual story of the 4 stages: a packet enters at BRIEF on
+ * one row, fans out across all rows at SEARCH, a share of them drop out
+ * (fall and fade, mute) at VERIFY while the rest continue in green, and
+ * survivors stack into a small pile at REPORT before the loop resets.
+ * Every node (BRIEF/SEARCH/VERIFY/REPORT) sits in a CornerBrackets frame
+ * with a mono label; dotted connectors drop from each node into its card
+ * below. Pure CSS keyframes (each packet's full path is computed here at
+ * render time into its own @keyframes block, the same technique as the
+ * H1 typewriter) — no client JS, so this stays a plain Server Component.
+ * prefers-reduced-motion freezes every packet at the last meaningful
+ * point in its own story (mid-fall for a dropped packet, stacked at
+ * REPORT for a survivor) — one static frame that tells the whole
+ * narrative without needing motion to follow it.
  */
-export default function StageTrace({ orientation }: { orientation: "horizontal" | "vertical" }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const frameRefs = useRef<(HTMLDivElement | null)[]>([null, null, null, null]);
-  const [positions, setPositions] = useState<{ x: number; y: number }[]>([]);
-  const [iconColor, setIconColor] = useState("#1D7FB8");
+export default function StageTrace({ orientation }: { orientation: Orientation }) {
+  const rows = orientation === "horizontal" ? 5 : 3;
+  const { rowY, packets } = buildTrace(orientation, rows);
 
-  useEffect(() => {
-    const cv = canvasRef.current;
-    if (!cv) return;
-    const ctx = cv.getContext("2d");
-    if (!ctx) return;
-
-    let w = 0;
-    let h = 0;
-    let t = 0;
-    let last = 0;
-    let raf = 0;
-    let visible = true;
-    let dotColor = "rgba(26,31,34,0.7)";
-    let litColor = "#1D7FB8";
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const readVar = (name: string, fallback: string) => {
-      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-      return v || fallback;
-    };
-    const readTheme = () => {
-      dotColor = readVar("--radar-dot", dotColor);
-      litColor = readVar("--lane-research", litColor);
-      setIconColor(litColor);
-    };
-
-    let path: Seg | null = null;
-    let nodeS: number[] = []; // each node's arc-length position along `path`
-    let nodePerp = 0; // the path's fixed cross-axis coordinate
-
-    const nodePoint = (s: number): Point =>
-      orientation === "horizontal" ? { x: s, y: nodePerp, tx: 1, ty: 0 } : { x: nodePerp, y: s, tx: 0, ty: 1 };
-
-    // Measures each [data-stage-num] element's position relative to this
-    // canvas, so icon frames land exactly above (desktop) / left of
-    // (mobile) their number — not just at even fractions of the band.
-    const measure = () => {
-      if (!w || !h) return;
-      const section = cv.closest("section");
-      const numberEls = section ? Array.from(section.querySelectorAll<HTMLElement>("[data-stage-num]")) : [];
-      const canvasRect = cv.getBoundingClientRect();
-
-      if (orientation === "horizontal") {
-        nodePerp = h / 2;
-        path = lineSeg(0, nodePerp, w, nodePerp);
-      } else {
-        nodePerp = w / 2;
-        path = lineSeg(nodePerp, 0, nodePerp, h);
-      }
-
-      if (numberEls.length === 4) {
-        nodeS = numberEls.map((el) => {
-          const r = el.getBoundingClientRect();
-          return orientation === "horizontal"
-            ? r.left + r.width / 2 - canvasRect.left
-            : r.top + r.height / 2 - canvasRect.top;
-        });
-      } else {
-        // Fallback (shouldn't normally happen): evenly spaced.
-        nodeS = [0.125, 0.375, 0.625, 0.875].map((f) => f * path!.len);
-      }
-
-      setPositions(nodeS.map((s) => {
-        const p = nodePoint(s);
-        return { x: p.x, y: p.y };
-      }));
-    };
-
-    const draw = () => {
-      if (!w || !h || !path) return;
-      ctx.clearRect(0, 0, w, h);
-
-      // dot band, 3 dots wide, the full edge-to-edge path
-      ctx.fillStyle = dotColor;
-      ctx.globalAlpha = TRACE_ALPHA;
-      for (let s = 0; s <= path.len; s += CELL) {
-        const p = path.sample(s);
-        const px = -p.ty;
-        const py = p.tx;
-        for (let off = -1; off <= 1; off++) {
-          const dx = p.x + px * off * CELL;
-          const dy = p.y + py * off * CELL;
-          ctx.fillRect(dx - DOT_PX / 2, dy - DOT_PX / 2, DOT_PX, DOT_PX);
-        }
-      }
-      ctx.globalAlpha = 1;
-
-      const speed = path.len / TRAVEL_FULL_S;
-      const heads = reduced
-        ? []
-        : Array.from({ length: PACKET_COUNT }, (_, k) => mod(t * speed + k * (path!.len / PACKET_COUNT), path!.len));
-
-      // icon-frame lighting, applied directly via refs — no React re-render
-      nodeS.forEach((s, i) => {
-        let glowAmt = reduced ? 1 : 0;
-        if (!reduced) {
-          for (const headS of heads) {
-            const timeSincePass = mod(headS - s, path!.len) / speed;
-            if (timeSincePass < GLOW_FADE_S) {
-              glowAmt = Math.max(glowAmt, 1 - timeSincePass / GLOW_FADE_S);
-            }
-          }
-        }
-        const el = frameRefs.current[i];
-        if (el) {
-          el.style.opacity = String(ICON_IDLE_OPACITY + (1 - ICON_IDLE_OPACITY) * glowAmt);
-          el.style.boxShadow = glowAmt > 0.03 ? `0 0 ${10 * glowAmt}px ${litColor}` : "none";
-        }
-      });
-
-      if (!reduced) {
-        for (const sHead of heads) {
-          ctx.save();
-          ctx.shadowColor = litColor;
-          ctx.shadowBlur = GLOW_BLUR;
-          ctx.fillStyle = litColor;
-          ctx.globalAlpha = 1;
-          const head = path.sample(sHead);
-          ctx.fillRect(head.x - HEAD_PX / 2, head.y - HEAD_PX / 2, HEAD_PX, HEAD_PX);
-          ctx.restore();
-
-          ctx.fillStyle = litColor;
-          for (let tail = 1; tail <= TAIL_COUNT; tail++) {
-            const sTail = mod(sHead - tail * (CELL / 1.4), path.len);
-            const tp = path.sample(sTail);
-            ctx.globalAlpha = 1 - tail / (TAIL_COUNT + 1);
-            ctx.fillRect(tp.x - DOT_PX / 2, tp.y - DOT_PX / 2, DOT_PX, DOT_PX);
-          }
-          ctx.globalAlpha = 1;
-        }
-      }
-    };
-
-    const resize = () => {
-      const rect = cv.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = rect.width;
-      h = rect.height;
-      cv.width = Math.max(1, Math.round(w * dpr));
-      cv.height = Math.max(1, Math.round(h * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      measure();
-      draw();
-    };
-
-    const tick = (now: number) => {
-      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
-      last = now;
-      t += dt;
-      draw();
-      if (visible) raf = requestAnimationFrame(tick);
-    };
-
-    const startLoop = () => {
-      if (reduced || raf) return;
-      last = 0;
-      raf = requestAnimationFrame(tick);
-    };
-    const stopLoop = () => {
-      if (raf) cancelAnimationFrame(raf);
-      raf = 0;
-    };
-
-    readTheme();
-    resize();
-
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(cv);
-    const section = cv.closest("section");
-    if (section) resizeObserver.observe(section);
-
-    document.fonts?.ready?.then(() => {
-      measure();
-      draw();
-    });
-
-    const intersectionObserver = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) startLoop();
-      else stopLoop();
-    });
-    intersectionObserver.observe(cv);
-
-    if (!reduced && visible) startLoop();
-
-    const onThemeChange = () => {
-      readTheme();
-      if (!raf) draw();
-    };
-    const themeObserver = new MutationObserver(onThemeChange);
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-    const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    colorSchemeQuery.addEventListener("change", onThemeChange);
-
-    return () => {
-      resizeObserver.disconnect();
-      intersectionObserver.disconnect();
-      themeObserver.disconnect();
-      colorSchemeQuery.removeEventListener("change", onThemeChange);
-      stopLoop();
-    };
-  }, [orientation]);
+  const bandRowStyle = (y: number): CSSProperties =>
+    orientation === "horizontal"
+      ? { top: `${y * 100}%`, left: 0, right: 0, height: 3 }
+      : { left: `${y * 100}%`, top: 0, bottom: 0, width: 3 };
 
   return (
-    <div className="relative">
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
+    <div className={orientation === "horizontal" ? "w-full" : "h-full"}>
+      {/* nodes: mono label in a CornerBrackets frame, at each stage's x */}
+      <div className={orientation === "horizontal" ? "relative h-6 w-full" : "relative h-full w-6"}>
+        {NODE_X.map((x, i) => (
+          <div
+            key={NODE_LABELS[i]}
+            className="absolute flex items-center justify-center"
+            style={
+              orientation === "horizontal"
+                ? { left: `${x * 100}%`, top: "50%", transform: "translate(-50%, -50%)" }
+                : { top: `${x * 100}%`, left: "50%", transform: "translate(-50%, -50%)" }
+            }
+          >
+            <span className="relative px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.06em] text-text-mute">
+              <CornerBrackets size={8} inset={2} />
+              {NODE_LABELS[i]}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* the dot band itself: faint rows (CSS background pattern, not
+          solid lines) plus the animated packets */}
+      <div
         className={
           orientation === "horizontal"
-            ? "pointer-events-none block h-14 w-full"
-            : "pointer-events-none block h-full w-14"
+            ? "relative mt-1 h-12 w-full"
+            : "relative mt-1 h-full w-12"
         }
-      />
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        {NODE_ICONS.map((Icon, i) => {
-          const pos = positions[i];
-          if (!pos) return null;
-          return (
-            <div
-              key={i}
-              ref={(el) => {
-                frameRefs.current[i] = el;
-              }}
-              className="absolute flex items-center justify-center bg-paper-warm"
-              style={{
-                left: pos.x,
-                top: pos.y,
-                width: FRAME_SIZE,
-                height: FRAME_SIZE,
-                transform: "translate(-50%, -50%)",
-                border: `1px solid color-mix(in srgb, ${iconColor} 40%, transparent)`,
-                opacity: ICON_IDLE_OPACITY,
-              }}
-            >
-              <Icon size={ICON_SIZE} strokeWidth={1.5} color={iconColor} />
-            </div>
-          );
-        })}
+      >
+        {rowY.map((y, i) => (
+          <div
+            key={i}
+            aria-hidden="true"
+            className="absolute"
+            style={{
+              ...bandRowStyle(y),
+              backgroundImage: "radial-gradient(var(--radar-dot) 1.1px, transparent 1.2px)",
+              backgroundSize: orientation === "horizontal" ? "7px 3px" : "3px 7px",
+            }}
+          />
+        ))}
+
+        {packets.map((p) => (
+          <span
+            key={p.name}
+            aria-hidden="true"
+            className="st-packet absolute h-[5px] w-[5px]"
+            style={{ animationName: p.name, ...staticState(p.waypoints, orientation) }}
+          />
+        ))}
       </div>
+
+      {/* dotted connectors from each node down (horizontal) / across
+          (vertical) into its card below */}
+      <div className={orientation === "horizontal" ? "relative h-4 w-full" : "relative h-full w-4"}>
+        {NODE_X.map((x, i) => (
+          <span
+            key={NODE_LABELS[i]}
+            aria-hidden="true"
+            className={
+              orientation === "horizontal"
+                ? "absolute top-0 bottom-0 border-l border-dashed border-rule"
+                : "absolute left-0 right-0 border-t border-dashed border-rule"
+            }
+            style={orientation === "horizontal" ? { left: `${x * 100}%` } : { top: `${x * 100}%` }}
+          />
+        ))}
+      </div>
+
+      <style>{`
+        .st-packet {
+          animation-duration: ${CYCLE_S}s;
+          animation-iteration-count: infinite;
+          animation-timing-function: ease-in-out;
+          transition: background-color 200ms ease, opacity 200ms ease;
+        }
+        ${packets.map((p) => buildKeyframes(p.name, p.waypoints, orientation)).join("\n")}
+        @media (prefers-reduced-motion: reduce) {
+          .st-packet {
+            animation: none !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

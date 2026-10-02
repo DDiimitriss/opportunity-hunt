@@ -21,14 +21,14 @@ const STAGES = [
 ] as const;
 
 /**
- * "Inside the engine" — the four-stage overview. Stays a Server Component:
- * the only motion is StageTrace's own small client child (a dot path with
- * a looping packet, horizontal above the boxes on desktop / vertical to
- * their left below `sm`), not this component itself.
+ * "Inside the engine" — the four-stage overview. Plain Server Component
+ * throughout: StageTrace's dot band, fanning/dropping/stacking packets
+ * and node brackets are all CSS keyframes computed at render time, no
+ * client boundary anywhere in this section.
  */
 export default function EngineStages() {
   return (
-    <section data-hunter className="relative isolate bg-paper px-gut py-sec-sm text-text md:py-sec">
+    <section data-hunter className="relative isolate bg-paper px-gut pt-10 pb-sec-sm text-text md:pt-[60px] md:pb-sec">
       <EngineGrid />
       <div className="relative z-10 mx-auto w-full max-w-[1600px]">
         <EngineSectionTag index="02" label="Engine" />
@@ -47,10 +47,7 @@ export default function EngineStages() {
             <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-rule lg:border lg:border-rule">
               {STAGES.map((stage, i) => (
                 <div key={stage.label} className="border border-rule p-6 lg:border-0">
-                  <span
-                    data-stage-num
-                    className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent"
-                  >
+                  <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <h3 className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-text">
