@@ -263,8 +263,11 @@ export default function Console({ brief }: { brief?: string }) {
           </form>
         </div>
 
-        {/* radar column */}
-        <div className="mx-auto w-full max-w-[360px] lg:max-w-none">
+        {/* radar column — mt-6 clears the fixed header: the radar's new
+            bearing-ring compass labels sit just outside its circle, and
+            on this page (Console is first) the radar's top edge starts
+            close enough to the header that "000" was rendering behind it. */}
+        <div className="mx-auto mt-10 w-full max-w-[360px] lg:max-w-none">
           <DotRadar />
         </div>
       </div>

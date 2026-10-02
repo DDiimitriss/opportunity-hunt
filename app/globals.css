@@ -24,6 +24,13 @@
   --lane-find: #0e8f57;
   --lane-research: #1d7fb8;
   --lane-create: #6b4fc8;
+  /* Darker than --lane-find/--lane-research for Day: those pass fine as
+     dot/line graphics but fall short of 4.5:1 for body-sized text on
+     --bg (3.47:1 / 3.69:1). These are for the radar's callout LABEL
+     text specifically; the dots themselves keep using --lane-find/
+     --lane-research for visual consistency with the rest of the radar. */
+  --radar-label-verified: #0b6b40;
+  --radar-label-pending: #156090;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -44,6 +51,9 @@
     --lane-find: #3dd68c;
     --lane-research: #6cc8f0;
     --lane-create: #b79cf2;
+    /* Night already clears 4.5:1 with the same shades as the dots. */
+    --radar-label-verified: #3dd68c;
+    --radar-label-pending: #6cc8f0;
   }
 }
 
@@ -63,6 +73,8 @@
   --lane-find: #3dd68c;
   --lane-research: #6cc8f0;
   --lane-create: #b79cf2;
+  --radar-label-verified: #3dd68c;
+  --radar-label-pending: #6cc8f0;
 }
 
 :root[data-theme="day"] {
@@ -81,6 +93,8 @@
   --lane-find: #0e8f57;
   --lane-research: #1d7fb8;
   --lane-create: #6b4fc8;
+  --radar-label-verified: #0b6b40;
+  --radar-label-pending: #156090;
 }
 
 html,
