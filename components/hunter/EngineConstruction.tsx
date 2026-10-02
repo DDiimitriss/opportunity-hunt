@@ -40,7 +40,7 @@ export function EngineGrid({ tone = "paper" }: { tone?: "paper" | "warm" }) {
       {boundaries.map((left) => (
         <span
           key={`mark-${left}`}
-          className="absolute top-0 select-none font-mono text-[9px] leading-none text-text-mute"
+          className="absolute top-0 select-none font-mono text-[9px] leading-none text-[var(--lane-find)]"
           style={{ left, transform: "translate(-50%, -50%)" }}
         >
           +
@@ -58,7 +58,7 @@ export function EngineGrid({ tone = "paper" }: { tone?: "paper" | "warm" }) {
 export function EngineSectionTag({ index, label }: { index: string; label: string }) {
   return (
     <div className="flex items-stretch gap-1.5">
-      <span className="flex h-[18px] w-[22px] items-center justify-center bg-paper-warm font-mono text-[10px] font-medium text-text-mute">
+      <span className="flex h-[18px] w-[22px] items-center justify-center bg-paper-warm font-mono text-[10px] font-medium text-[var(--radar-label-verified)]">
         {index}
       </span>
       <span className="flex h-[18px] items-center bg-bone px-2 font-mono text-[11px] font-medium uppercase leading-none tracking-[0.08em] text-text">
