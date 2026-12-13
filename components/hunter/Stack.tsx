@@ -3,14 +3,36 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Section from "./Section";
 
+// Each label is drawn on two lines (readable on phones); `label` is what
+// screen readers hear, as one phrase.
 const NODES = [
-  { label: "Open web", x: 200, y: 46 },
-  { label: "Page extraction", x: 352, y: 140 },
-  { label: "Reasoning layer", x: 352, y: 300 },
-  { label: "Evidence vault", x: 200, y: 394 },
-  { label: "Source citation", x: 48, y: 300 },
-  { label: "Gaps listed", x: 48, y: 140 },
+  { label: "Open web", lines: ["Open", "web"], x: 200, y: 46 },
+  { label: "Page extraction", lines: ["Page", "extraction"], x: 352, y: 140 },
+  { label: "Reasoning layer", lines: ["Reasoning", "layer"], x: 352, y: 300 },
+  { label: "Evidence vault", lines: ["Evidence", "vault"], x: 200, y: 394 },
+  { label: "Source citation", lines: ["Source", "citation"], x: 48, y: 300 },
+  { label: "Gaps listed", lines: ["Gaps", "listed"], x: 48, y: 140 },
 ];
+
+// Box size and the two baselines, in SVG units (font 14).
+const BOX_W = 120;
+const BOX_H = 46;
+const LINE_1_DY = -3.5;
+const LINE_2_DY = 13.5;
+
+// Where the line from HUNTER (200, 220) to a node's centre meets that node's
+// box edge — connectors, dots and their end points stop there, not inside the box.
+const CX = 200;
+const CY = 220;
+function edgePoint(n: { x: number; y: number }) {
+  const dx = n.x - CX;
+  const dy = n.y - CY;
+  const s = Math.min(
+    dx === 0 ? Infinity : BOX_W / 2 / Math.abs(dx),
+    dy === 0 ? Infinity : BOX_H / 2 / Math.abs(dy)
+  );
+  return { x: n.x - dx * s, y: n.y - dy * s };
+}
 
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
@@ -94,8 +116,8 @@ export default function Stack() {
       spineAt={2}
     >
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_auto]">
-        <div ref={wrapRef} className="relative mx-auto w-full max-w-[440px]">
-          <svg viewBox="0 0 400 440" className="h-full w-full">
+        <div ref={wrapRef} className="relative mx-auto w-full max-w-[470px]">
+          <svg viewBox="-14 0 428 440" role="group" aria-label="Hunt pipeline" className="h-full w-full">
             {/* radial connectors — texture path (A) + solid draw-in reveal (B) */}
             <g stroke="var(--color-rule-invert)" strokeDasharray="2 5" fill="none">
               {NODES.map((n, i) => (
@@ -103,7 +125,7 @@ export default function Stack() {
                   {/* A: resting dashed texture — fades in as B's draw completes,
                       then drifts outward once the ambient loop starts */}
                   <path
-                    d={`M200 220 L${n.x} ${n.y}`}
+                    d={`M${CX} ${CY} L${edgePoint(n).x} ${edgePoint(n).y}`}
                     style={{
                       opacity: drawn ? 1 : 0,
                       animation:
@@ -119,7 +141,7 @@ export default function Stack() {
                   {/* B: solid draw-in reveal — fades out once fully drawn,
                       leaving A visible */}
                   <path
-                    d={`M200 220 L${n.x} ${n.y}`}
+                    d={`M${CX} ${CY} L${edgePoint(n).x} ${edgePoint(n).y}`}
                     pathLength={1}
                     strokeDasharray={1}
                     strokeDashoffset={drawn ? 0 : 1}
@@ -141,13 +163,16 @@ export default function Stack() {
                 Reduced motion: static at their old entry-arrival position. */}
             <g fill="var(--color-accent)">
               {NODES.map((n, i) => {
+                const end = edgePoint(n);
                 if (reducedMotion) {
+                  // Unchanged positions (34–58% of the way to the node centre):
+                  // all lie on the shortened connector, outside every box.
                   const frac = 0.34 + (i % 3) * 0.12;
                   return (
                     <circle
                       key={n.label}
-                      cx={200 + (n.x - 200) * frac}
-                      cy={220 + (n.y - 220) * frac}
+                      cx={CX + (n.x - CX) * frac}
+                      cy={CY + (n.y - CY) * frac}
                       r={2}
                     />
                   );
@@ -157,8 +182,8 @@ export default function Stack() {
                       opacity: 0,
                       animation: `stack-dot-travel ${DOT_TRAVEL_DURATION}ms linear infinite`,
                       animationDelay: `${i * DOT_TRAVEL_STAGGER}ms`,
-                      "--dot-dx": `${n.x - 200}px`,
-                      "--dot-dy": `${n.y - 220}px`,
+                      "--dot-dx": `${end.x - CX}px`,
+                      "--dot-dy": `${end.y - CY}px`,
                     } as CSSProperties)
                   : { opacity: 0 };
                 return <circle key={n.label} cx={200} cy={220} r={2} style={style} />;
@@ -169,6 +194,8 @@ export default function Stack() {
             {NODES.map((n, i) => (
               <g
                 key={n.label}
+                role="img"
+                aria-label={n.label}
                 style={{
                   opacity: drawn ? 1 : 0,
                   transform: drawn ? "translateY(0)" : "translateY(8px)",
@@ -179,20 +206,24 @@ export default function Stack() {
                 }}
               >
                 <rect
-                  x={n.x - 52}
-                  y={n.y - 13}
-                  width="104"
-                  height="26"
+                  x={n.x - BOX_W / 2}
+                  y={n.y - BOX_H / 2}
+                  width={BOX_W}
+                  height={BOX_H}
                   fill="none"
                   stroke="var(--color-rule-invert)"
                 />
                 <text
-                  x={n.x}
-                  y={n.y + 4}
+                  aria-hidden="true"
                   textAnchor="middle"
-                  className="fill-[var(--color-text-invert)] font-mono text-[8.5px] uppercase tracking-[0.08em]"
+                  className="fill-[var(--color-text-invert)] font-mono text-[14px] uppercase tracking-[0.08em]"
                 >
-                  {n.label}
+                  <tspan x={n.x} y={n.y + LINE_1_DY}>
+                    {n.lines[0]}
+                  </tspan>
+                  <tspan x={n.x} y={n.y + LINE_2_DY}>
+                    {n.lines[1]}
+                  </tspan>
                 </text>
               </g>
             ))}
@@ -219,16 +250,19 @@ export default function Stack() {
               }}
             />
 
-            {/* center mark */}
-            <rect x="146" y="196" width="108" height="48" fill="var(--color-ink)" stroke="var(--color-rule-invert)" />
-            <text
-              x="200"
-              y="225"
-              textAnchor="middle"
-              className="fill-[var(--color-text-invert)] font-mono text-[10px] font-medium uppercase tracking-[0.08em]"
-            >
-              Hunter
-            </text>
+            {/* center mark — one named image for screen readers */}
+            <g role="img" aria-label="Hunter">
+              <rect x="146" y="196" width="108" height="48" fill="var(--color-ink)" stroke="var(--color-rule-invert)" />
+              <text
+                aria-hidden="true"
+                x="200"
+                y="225"
+                textAnchor="middle"
+                className="fill-[var(--color-text-invert)] font-mono text-[14px] font-medium uppercase tracking-[0.08em]"
+              >
+                Hunter
+              </text>
+            </g>
 
             {/* corner brackets — close the sequence last */}
             <g stroke="var(--color-accent)" strokeWidth="1.5" fill="none">
