@@ -8,7 +8,7 @@ const FAQ = [
   },
   {
     q: "What stops it from making things up?",
-    a: "It reads the actual pages rather than search snippets, and the verification step happens with the sources in hand. If a fact isn't in a source it found, it doesn't get stated.",
+    a: "It reads the actual pages rather than search snippets, and the verification step happens with the sources in hand. A fact it cannot trace to a source is not stated as fact; it is listed as not established.",
   },
   {
     q: "Which markets and sectors does it cover?",
