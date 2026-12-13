@@ -127,8 +127,8 @@ export default function Environments() {
             Track 01 — Done for you
           </span>
           <p className="mt-3 max-w-[36ch] text-[15px] leading-[1.5] text-text-mute">
-            We run the hunts and hand you the verified report. No setup, no learning
-            curve — you brief, we deliver.
+            I run the hunts and hand you the verified report. No setup, no learning
+            curve — you brief, I deliver.
           </p>
         </div>
         <div>

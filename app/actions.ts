@@ -44,7 +44,7 @@ export async function submitContact(
     );
     return {
       ok: false,
-      formError: "This form isn't accepting messages right now. Please email us directly.",
+      formError: "This form isn't accepting messages right now. Please email me directly.",
     };
   }
 
@@ -53,7 +53,7 @@ export async function submitContact(
     console.error("submitContact: RESEND_API_KEY is missing — refusing to send.");
     return {
       ok: false,
-      formError: "This form isn't accepting messages right now. Please email us directly.",
+      formError: "This form isn't accepting messages right now. Please email me directly.",
     };
   }
 
@@ -71,7 +71,7 @@ export async function submitContact(
     console.error("submitContact: Resend send failed", err);
     return {
       ok: false,
-      formError: "Something went wrong sending your message. Please try again or email us directly.",
+      formError: "Something went wrong sending your message. Please try again or email me directly.",
     };
   }
 

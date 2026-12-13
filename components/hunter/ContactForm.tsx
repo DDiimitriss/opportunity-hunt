@@ -16,7 +16,7 @@ export default function ContactForm() {
           Request a sample hunt
         </span>
         <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-invert">
-          Message sent. We&apos;ll get back to you shortly.
+          Message received. I will follow up.
         </p>
       </div>
     );
