@@ -20,7 +20,7 @@ const FAQ = [
   },
   {
     q: "Can I run it myself?",
-    a: "That's the product track, currently in private build. Today the service track is live — you brief, we run it and hand back the verified report.",
+    a: "That's the product track, currently in private build. Today it works as a service: you send a brief, I run the hunt and send back the verified report.",
   },
   {
     q: "What do I get back?",
