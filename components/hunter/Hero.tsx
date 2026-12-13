@@ -100,6 +100,10 @@ export default function Hero() {
                 Book a call
               </BarButton>
             </div>
+
+            <p className="mt-4 w-fit max-w-[560px] bg-paper py-1 font-mono text-[11px] uppercase leading-[1.5] tracking-[0.06em] text-text-mute">
+              Demo by North Star Labs. This page shows how the engine works.
+            </p>
           </div>
 
           {/* diagram */}
