@@ -96,7 +96,7 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
           <div className="flex items-center gap-2">
             <div className="hidden w-[190px] sm:block">
               <BarButton href="#contact" variant="secondary" compact onClick={closeMenu}>
-                Request a hunt
+                Send me a brief
               </BarButton>
             </div>
             <button
@@ -147,7 +147,7 @@ export default function Header({ basePath = "" }: { basePath?: string }) {
           ))}
           <div className="mt-8 max-w-sm">
             <BarButton href="#contact" variant="accent" onClick={closeMenu}>
-              Request a sample hunt
+              Send me a brief
             </BarButton>
           </div>
         </nav>

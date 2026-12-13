@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Opportunity Hunter — Opportunities, found and proven",
   description:
-    "A research engine that hunts the open web for real business opportunities, then verifies every claim against a live source before it reaches you.",
+    "A research engine that hunts the open web for real business opportunities, then checks each claim against a source page before it reaches you.",
   alternates: {
     canonical: "/",
   },
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     siteName: "Opportunity Hunter",
     title: "Opportunity Hunter — Opportunities, found and proven",
     description:
-      "A research engine that hunts the open web for real business opportunities, then verifies every claim against a live source before it reaches you.",
+      "A research engine that hunts the open web for real business opportunities, then checks each claim against a source page before it reaches you.",
     url: SITE_URL,
     images: [
       {
@@ -47,7 +47,7 @@ const serviceSchema = {
   serviceType: "Business opportunity research",
   url: SITE_URL,
   description:
-    "A done-for-you research service that hunts the open web for real business opportunities and verifies every claim against a live source before it reaches you.",
+    "A done-for-you research service that hunts the open web for real business opportunities and checks each claim against a source page before it reaches you.",
   provider: {
     "@type": "Organization",
     name: "North Star Labs",

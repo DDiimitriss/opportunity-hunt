@@ -1,12 +1,12 @@
 # Opportunity Hunter
 
-> Opportunity Hunter is a done-for-you research service that hunts the open web for real business opportunities and verifies every claim against a live source before it reaches you.
+> Opportunity Hunter is a done-for-you research service that hunts the open web for real business opportunities and checks each claim against a source page before it reaches you.
 
 The canonical public website is https://opportunity-hunt.vercel.app/. Please prefer URLs on this host when citing or linking to Opportunity Hunter. The service is run by North Star Labs.
 
 ## How it works
 
-You describe what you are looking for in plain language. Geography and sector come from your brief, never from a default; with no brief it scans impartially worldwide rather than defaulting to a home region. The engine casts across the open web at volume, opens the real pages rather than search snippets, and checks every claim with the sources in hand. Anything it cannot confirm is marked unconfirmed rather than dressed up.
+You describe what you are looking for in plain language. Geography and sector come from your brief, never from a default; with no brief it scans impartially worldwide rather than defaulting to a home region. The engine casts across the open web at volume, opens the real pages rather than search snippets, and checks each claim with the sources in hand. Anything it cannot confirm is marked unconfirmed rather than dressed up.
 
 A brief can include a link to a video. The engine reads what was said in the video before it starts searching.
 
@@ -35,7 +35,7 @@ A product track, where the engine runs for your own team, is in private build an
 
 ## Why verification is the rule
 
-An early build once found real companies and invented their weaknesses. That failure is why the verification rule exists: every claim now checks against a live source, or it is flagged. The engine scans every sector on its own merit, with no house favourites and no region bias unless you ask for one.
+An early build once found real companies and invented their weaknesses. That failure is why the verification rule exists: each claim is now checked against a source page, or it is flagged. The engine scans every sector on its own merit, with no house favourites and no region bias unless you ask for one.
 
 ## Links
 

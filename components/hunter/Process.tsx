@@ -31,7 +31,7 @@ const STEPS = [
     n: ".03",
     stage: "Proof out >",
     title: "Read & verify",
-    body: "It opens the real pages, not snippets, and checks every claim. Anything it can't confirm gets flagged — never invented.",
+    body: "It opens the real pages, not snippets, and checks each claim. Anything it can't confirm gets flagged — never invented.",
     icon: (
       <>
         <path d="M12 2 4 7v6c0 5 3.5 7.5 8 9 4.5-1.5 8-4 8-9V7z" />

@@ -5,7 +5,7 @@ const VALUES = [
   {
     n: ".01",
     title: "It refuses to guess",
-    body: "Before the evidence rules existed, an early build found real companies and invented their weaknesses. That flaw is why the verification rule exists — every claim now checks against a live source, or ships flagged as unconfirmed.",
+    body: "Before the evidence rules existed, an early build found real companies and invented their weaknesses. That flaw is why the verification rule exists — each claim is now checked against a source page, or ships flagged as unconfirmed.",
     offset: "xl:mt-0",
   },
   {
@@ -57,8 +57,8 @@ export default function Value() {
       </div>
 
       <p className="mt-16 border-t border-dashed border-rule pt-8 font-mono text-[11px] uppercase tracking-[0.06em] text-text-mute">
-        <span className="text-accent">+</span> Much more — every claim checked
-        against a live source, anything unconfirmed flagged.
+        <span className="text-accent">+</span> Much more — each claim checked
+        against a source page, anything unconfirmed flagged.
       </p>
     </Section>
   );

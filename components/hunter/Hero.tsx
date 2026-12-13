@@ -88,13 +88,13 @@ export default function Hero() {
 
             <p className="mt-8 max-w-[46ch] font-mono text-[12px] uppercase leading-[1.7] tracking-[0.06em] text-text-mute">
               A research engine that hunts the open web for real business
-              opportunities — then verifies every claim against a live source before
+              opportunities — then checks each claim against a source page before
               it reaches you.
             </p>
 
             <div className="mt-10 grid max-w-[560px] grid-cols-1 gap-3 sm:grid-cols-2">
               <BarButton href="#contact" variant="accent">
-                Request a sample hunt
+                Send me a brief
               </BarButton>
               <BarButton href="https://calendly.com/demetrisgaroufalias/30min" variant="primary">
                 Book a call

@@ -13,7 +13,7 @@ export default function ContactForm() {
     return (
       <div className="col-span-2 flex flex-col gap-3">
         <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-mute">
-          Request a sample hunt
+          Tell me what you&apos;re looking for
         </span>
         <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-invert">
           Message received. I will follow up.
@@ -25,7 +25,7 @@ export default function ContactForm() {
   return (
     <form action={formAction} className="col-span-2 flex flex-col gap-3">
       <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-mute">
-        Request a sample hunt
+        Tell me what you&apos;re looking for
       </span>
 
       {/* honeypot — hidden from real users; bots that autofill it get a

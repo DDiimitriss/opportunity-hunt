@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Opportunity Hunter — Opportunities, found and proven",
   description:
-    "A research engine that hunts the open web for real business opportunities, then verifies every claim against a live source before it reaches you.",
+    "A research engine that hunts the open web for real business opportunities, then checks each claim against a source page before it reaches you.",
   metadataBase: new URL("https://opportunity-hunt.vercel.app"),
   robots: { index: false, follow: false },
   openGraph: {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     siteName: "Opportunity Hunter",
     title: "Opportunity Hunter — Opportunities, found and proven",
     description:
-      "A research engine that hunts the open web for real business opportunities, then verifies every claim against a live source before it reaches you.",
+      "A research engine that hunts the open web for real business opportunities, then checks each claim against a source page before it reaches you.",
     url: "/",
     images: [
       {
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Opportunity Hunter — Opportunities, found and proven",
     description:
-      "A research engine that hunts the open web for real business opportunities, then verifies every claim against a live source before it reaches you.",
+      "A research engine that hunts the open web for real business opportunities, then checks each claim against a source page before it reaches you.",
     images: ["/og.png"],
   },
 };

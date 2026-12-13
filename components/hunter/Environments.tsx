@@ -98,7 +98,7 @@ const SEGMENTS: Segment[] = [
       "Evidence standards are high",
       "Fabrication is disqualifying",
       "Need depth, stated honestly",
-      "Every claim traced to source",
+      "Each claim traced to source",
     ],
     icon: (
       <>
@@ -188,7 +188,7 @@ export default function Environments() {
 
       <div className="mt-14 grid max-w-[520px] grid-cols-1 gap-3 border-t border-dashed border-rule pt-8 sm:grid-cols-2">
         <BarButton href="#contact" variant="accent">
-          Request a sample hunt
+          Send me a brief
         </BarButton>
         <BarButton href="#contact" variant="primary">
           Join the waitlist
