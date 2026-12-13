@@ -16,7 +16,7 @@ const FAQ = [
   },
   {
     q: "How long does a hunt take?",
-    a: "About two minutes from brief to report for a standard depth. Deeper runs take longer, and the report states which depth was used.",
+    a: "It depends on the scope of the brief. I confirm the expected timing when I receive it.",
   },
   {
     q: "Can I run it myself?",

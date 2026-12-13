@@ -14,7 +14,7 @@ A brief can include a link to a video. The engine reads what was said in the vid
 
 A set of opportunity cards. Each card states what the opportunity is, why it is real, the source that proved it, a verified contact path where one exists, and an honest confidence flag. The report also states how far the engine looked and what it could not confirm.
 
-Typical turnaround is about two minutes from brief to report at standard depth. Deeper runs take longer, and the report states which depth was used.
+Turnaround depends on the scope of the brief and is confirmed when the brief is received.
 
 ## What it hunts for
 

@@ -63,7 +63,7 @@ function FlowDiagram() {
 
 const PROOF = [
   { k: "One brief", v: "In, one verified report out" },
-  { k: "Every claim", v: "Cited to a real source" },
+  { k: "Every fact", v: "Linked to the page it came from" },
   { k: "All sectors", v: "Worldwide, impartial by default" },
 ];
 
