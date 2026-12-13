@@ -1,15 +1,17 @@
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
-export const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+export const archivo = localFont({
+  src: "../app/fonts/archivo-latin-wght-normal.woff2",
+  weight: "400 600",
+  style: "normal",
   variable: "--font-archivo",
   display: "swap",
 });
 
-export const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+export const jetbrains = localFont({
+  src: "../app/fonts/jetbrains-mono-latin-wght-normal.woff2",
+  weight: "400 500",
+  style: "normal",
   variable: "--font-jetbrains",
   display: "swap",
 });
