@@ -31,8 +31,8 @@ export default function TermsPage() {
                 What&apos;s on the page
               </h3>
               <p className="mt-4 text-[15px] leading-[1.6] text-text-mute">
-                We describe what the tool does and how it works. Figures and examples reflect
-                our own testing. They are not a promise of what any particular piece of research
+                I describe what the tool does and how it works. Figures and examples reflect
+                my own testing. They are not a promise of what any particular piece of research
                 will find.
               </p>
             </div>
@@ -42,7 +42,7 @@ export default function TermsPage() {
                 Getting in touch
               </h3>
               <p className="mt-4 text-[15px] leading-[1.6] text-text-mute">
-                Sending us a message doesn&apos;t create any obligation on either side. Any
+                Sending me a message doesn&apos;t create any obligation on either side. Any
                 actual work would be agreed separately in writing.
               </p>
             </div>
@@ -67,7 +67,7 @@ export default function TermsPage() {
             </div>
 
             <p className="mt-10 border-t border-dashed border-rule pt-8 font-mono text-[11px] uppercase tracking-[0.06em] text-text-mute">
-              Last updated 19 August 2026.
+              Last updated 13 December 2026.
             </p>
           </div>
         </Section>
