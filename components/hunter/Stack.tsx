@@ -9,7 +9,7 @@ const NODES = [
   { label: "Reasoning layer", x: 352, y: 300 },
   { label: "Evidence vault", x: 200, y: 394 },
   { label: "Source citation", x: 48, y: 300 },
-  { label: "Confidence flag", x: 48, y: 140 },
+  { label: "Gaps listed", x: 48, y: 140 },
 ];
 
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";

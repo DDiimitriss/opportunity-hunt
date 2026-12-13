@@ -12,7 +12,7 @@ A brief can include a link to a video. The engine reads what was said in the vid
 
 ## What you get back
 
-A set of opportunity cards. Each card states what the opportunity is, why it is real, the source that proved it, a verified contact path where one exists, and an honest confidence flag. The report also states how far the engine looked and what it could not confirm.
+A set of opportunity cards. Each card states what the opportunity is, why it is real, the source that proved it, and a verified contact path where one exists. The report also lists what could not be confirmed.
 
 Turnaround depends on the scope of the brief and is confirmed when the brief is received.
 

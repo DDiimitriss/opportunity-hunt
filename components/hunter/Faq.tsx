@@ -4,7 +4,7 @@ import { BarButton } from "./primitives";
 const FAQ = [
   {
     q: "How is this different from a lead list?",
-    a: "A list gives you names. This gives you a claim, the source that proved it, and an honest confidence flag. Anything that can't be confirmed is marked unconfirmed rather than dressed up.",
+    a: "A list gives you names. This gives you a claim and the source that proved it. Anything that can't be confirmed is marked unconfirmed rather than dressed up.",
   },
   {
     q: "What stops it from making things up?",
@@ -24,7 +24,7 @@ const FAQ = [
   },
   {
     q: "What do I get back?",
-    a: "A set of opportunity cards: what it is, why it's real, the cited source, a verified contact path where one exists, and a confidence flag.",
+    a: "A set of opportunity cards: what it is, why it's real, the cited source and a verified contact path where one exists. The report also lists what could not be confirmed.",
   },
 ];
 

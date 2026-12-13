@@ -22,8 +22,8 @@ const VALUES = [
   },
   {
     n: ".04",
-    title: "Honest about depth",
-    body: "It states how far it looked and what it couldn't confirm. No false confidence, no padding a thin hunt to look thorough.",
+    title: "Honest about gaps",
+    body: "It lists what it couldn't confirm. No false confidence, no padding a thin hunt to look thorough.",
     offset: "xl:mt-24",
   },
 ];

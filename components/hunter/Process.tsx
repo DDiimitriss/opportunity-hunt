@@ -43,7 +43,7 @@ const STEPS = [
     n: ".04",
     stage: "Report >",
     title: "Deliver with evidence",
-    body: "Each opportunity arrives as a card: what it is, why it's real, the source that proved it, and an honest confidence flag.",
+    body: "Each opportunity arrives as a card: what it is, why it's real and the source that proved it. What could not be confirmed is listed separately.",
     icon: (
       <>
         <path d="M4 4h16v16H4z" />
