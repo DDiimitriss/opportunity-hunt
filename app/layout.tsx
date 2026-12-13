@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description:
     "A research engine that hunts the open web for real business opportunities, then verifies every claim against a live source before it reaches you.",
   metadataBase: new URL("https://opportunity-hunt.vercel.app"),
+  robots: { index: false, follow: false },
   openGraph: {
     type: "website",
     siteName: "Opportunity Hunter",
