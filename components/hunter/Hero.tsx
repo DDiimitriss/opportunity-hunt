@@ -62,7 +62,7 @@ function FlowDiagram() {
 }
 
 const PROOF = [
-  { k: "~2 min", v: "Engine time per hunt, brief to report" },
+  { k: "One brief", v: "In, one verified report out" },
   { k: "Every claim", v: "Cited to a real source" },
   { k: "All sectors", v: "Worldwide, impartial by default" },
 ];
